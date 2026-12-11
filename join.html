@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join IEEE SIGHT — Applied Science University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body class="subpage">
+
+  <div id="main-site">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="./index.html" class="nav-brand">
+          <div class="nav-brand-badge">
+            <span class="blue">IEEE</span> SIGHT
+          </div>
+          <div class="nav-brand-divider"></div>
+          <span class="nav-brand-branch">IEEE ASU Student Branch</span>
+        </a>
+
+        <nav class="nav-links">
+          <a href="./index.html">Home</a>
+          <a href="./news.html">News &amp; Events</a>
+          <a href="./index.html#partnerships">Partnerships</a>
+          <a href="./team.html">Team</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="./join.html" class="btn-primary">Join SIGHT</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section join-layout">
+        <div class="join-pitch">
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot"></span>
+            Open to All ASU Students
+          </div>
+          <h1 class="hero-title">Join <span>IEEE SIGHT ASU</span></h1>
+          <p class="hero-description">
+            Be part of the founding community using technology for humanitarian impact at Applied Science Private University. Whether you want to build prototypes, organize workshops, or lead campus outreach, there is a track for you.
+          </p>
+
+          <ul class="join-perks">
+            <li><strong>Technical &amp; Prototyping Track:</strong> Build low-cost IoT, AI for Good, and open-source tools.</li>
+            <li><strong>Events &amp; Workshops:</strong> Help plan technical sessions, speakers, and community service activities.</li>
+            <li><strong>Media, Design &amp; Outreach:</strong> Run campus booths, visual campaigns, and student engagement.</li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <h2>Membership &amp; Volunteer Application</h2>
+          <p class="form-sub">Fill out your details below—takes under 1 minute.</p>
+
+          <form id="sight-join-form" data-google-form-url="YOUR_GOOGLE_FORM_RESPONSE_URL_HERE">
+            <div class="form-group">
+              <label for="fullName">Full Name *</label>
+              <input type="text" id="fullName" name="entry.111111111" placeholder="e.g., Naheel Al-Haddad" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentId">ASU Student ID *</label>
+                <input type="text" id="studentId" name="entry.222222222" placeholder="e.g., 202411124" required />
+              </div>
+
+              <div class="form-group">
+                <label for="phone">WhatsApp Number *</label>
+                <input type="tel" id="phone" name="entry.333333333" placeholder="07X XXX XXXX" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="major">Major &amp; Faculty *</label>
+                <input type="text" id="major" name="entry.444444444" placeholder="e.g., Data Science & AI — IT" required />
+              </div>
+
+              <div class="form-group">
+                <label for="track">Preferred Team Track *</label>
+                <select id="track" name="entry.555555555" required>
+                  <option value="">Select a track...</option>
+                  <option value="Technical & Prototyping">Technical &amp; Prototyping</option>
+                  <option value="Workshops & Events">Workshops &amp; Events</option>
+                  <option value="Outreach & Campus Booths">Outreach &amp; Campus Booths</option>
+                  <option value="Design & Social Media">Design &amp; Social Media</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="motivation">Why do you want to join IEEE SIGHT? (Optional)</label>
+              <textarea id="motivation" name="entry.666666666" rows="3" placeholder="Tell us about your interests, skills, or a community problem you'd love to solve..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full" id="join-submit-btn">Submit Application</button>
+            <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+</body>
+</html>

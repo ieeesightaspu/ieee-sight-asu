@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>News &amp; Events — IEEE SIGHT ASU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body class="subpage">
+
+  <div id="main-site">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="./index.html" class="nav-brand">
+          <div class="nav-brand-badge">
+            <span class="blue">IEEE</span> SIGHT
+          </div>
+          <div class="nav-brand-divider"></div>
+          <span class="nav-brand-branch">IEEE ASU Student Branch</span>
+        </a>
+
+        <nav class="nav-links">
+          <a href="./index.html">Home</a>
+          <a href="./news.html" class="active">News &amp; Events</a>
+          <a href="./index.html#partnerships">Partnerships</a>
+          <a href="./team.html">Team</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="./join.html" class="btn-primary">Join SIGHT</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section">
+        <div class="section-header">
+          <h2>News, Workshops &amp; Chapter Updates</h2>
+          <p>Stories, recaps, and upcoming initiatives from IEEE SIGHT at Applied Science Private University.</p>
+        </div>
+
+        <div class="filter-bar" id="news-filters">
+          <button type="button" class="filter-btn active" data-filter="all">All Updates</button>
+          <button type="button" class="filter-btn" data-filter="Workshop">Workshops</button>
+          <button type="button" class="filter-btn" data-filter="Outreach">Booths &amp; Outreach</button>
+          <button type="button" class="filter-btn" data-filter="Announcement">Announcements</button>
+        </div>
+
+        <div class="news-grid" id="news-grid"></div>
+      </section>
+    </main>
+  </div>
+
+</body>
+</html>

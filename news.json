@@ -1,0 +1,46 @@
+[
+  {
+    "id": "open-source-social-impact-2026",
+    "title": "Workshop Recap: Open Source for Social Impact",
+    "date": "November 24",
+    "category": "Workshop",
+    "accent": "#199AD6",
+    "location": "FINC Hall — Faculty of IT, ASU",
+    "image": "./assets/workshop-poster.png",
+    "summary": "Organized by IEEE SIGHT Chapter at ASU in collaboration with the Faculty of IT, featuring guest speaker Mo Mansour (Product Engineer at Jordan Open Source Association — JOSA) covering Human-Centered Technology, Open Source for Social Impact, and AI for Good.",
+    "highlights": [
+      "Community Service Point accredited",
+      "Guest mentorship from JOSA",
+      "Hands-on discussion on AI & Open Source for local challenges"
+    ]
+  },
+  {
+    "id": "fit-outreach-booths-2026",
+    "title": "Faculty of IT Outreach Booths: Connecting With Student Builders",
+    "date": "November",
+    "category": "Outreach",
+    "accent": "#F48120",
+    "location": "Faculty of Information Technology, ASU",
+    "image": "./assets/it-booth-crowd.jpeg",
+    "summary": "Following our IEEE Day soft opening, our team hosted interactive booths at the Faculty of IT with live laptop demos, custom stickers, partner vouchers, and on-the-spot volunteer sign-ups.",
+    "highlights": [
+      "Interactive laptop demos & student games",
+      "Custom IEEE SIGHT stickers & vouchers",
+      "Welcomed new student volunteers across IT & Engineering"
+    ]
+  },
+  {
+    "id": "ieee-day-soft-opening-2026",
+    "title": "Soft Opening at IEEE Day: Introducing IEEE SIGHT to ASU",
+    "date": "October",
+    "category": "Announcement",
+    "accent": "#E61E4D",
+    "location": "Applied Science Private University",
+    "image": "./assets/ieee-day-booth.jpeg",
+    "summary": "IEEE SIGHT officially made its campus debut during IEEE Day under the IEEE ASU Student Branch, introducing students to humanitarian engineering and our upcoming roadmap.",
+    "highlights": [
+      "Part of IEEE ASU Student Branch",
+      "First campus showcase & founding team launch"
+    ]
+  }
+]
