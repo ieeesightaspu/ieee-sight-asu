@@ -1,3 +1,11 @@
+// SIDE ORBITS: gentle scroll parallax
+const sightBg = document.querySelector('.sight-bg-paths');
+if (sightBg) {
+  window.addEventListener('scroll', () => {
+    sightBg.style.transform = `translateY(${window.scrollY * -0.04}px)`;
+  }, { passive: true });
+}
+
 // 1. COLLAGE CAROUSEL
 const slides = document.querySelectorAll('.collage-slide');
 const dotsContainer = document.getElementById('carousel-dots');
