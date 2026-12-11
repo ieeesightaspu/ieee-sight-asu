@@ -1,4 +1,3 @@
-// SIDE ORBITS: gentle scroll parallax
 const sightBg = document.querySelector('.sight-bg-paths');
 if (sightBg) {
   window.addEventListener('scroll', () => {
@@ -6,7 +5,35 @@ if (sightBg) {
   }, { passive: true });
 }
 
-// 1. COLLAGE CAROUSEL
+document.querySelectorAll('.nav-toggle').forEach((toggle) => {
+  const header = toggle.closest('.site-header');
+  const nav = header?.querySelector('.nav-links');
+  if (!header || !nav) return;
+
+  function setMenuOpen(isOpen) {
+    header.classList.toggle('menu-open', isOpen);
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+  }
+
+  toggle.addEventListener('click', () => {
+    setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  nav.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) {
+      setMenuOpen(false);
+    }
+  });
+
+  header.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      toggle.focus();
+    }
+  });
+});
+
 const slides = document.querySelectorAll('.collage-slide');
 const dotsContainer = document.getElementById('carousel-dots');
 const prevBtn = document.getElementById('carousel-prev');
@@ -38,7 +65,6 @@ if (slides.length && dotsContainer) {
   nextBtn?.addEventListener('click', () => goToSlide(currentSlide + 1));
 }
 
-// 2. NEWS & EVENTS FEED (FROM news.json)
 const newsGrid = document.getElementById('news-grid');
 const filterBtns = document.querySelectorAll('.filter-btn');
 
@@ -86,39 +112,42 @@ if (newsGrid) {
   });
 }
 
-// 3. CUSTOM WEBSITE FORM -> GOOGLE FORMS BACKGROUND SUBMISSION
-const joinForm = document.getElementById('sight-join-form');
-const formStatus = document.getElementById('form-status');
-const submitBtn = document.getElementById('join-submit-btn');
+document.querySelectorAll('form[data-google-form-url]').forEach((form) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const formStatus = form.querySelector('.form-status');
+  if (!submitBtn || !formStatus) return;
 
-if (joinForm) {
-  joinForm.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const googleFormUrl = joinForm.dataset.googleFormUrl;
+    const googleFormUrl = form.dataset.googleFormUrl;
+    if (!googleFormUrl || googleFormUrl.includes('YOUR_')) {
+      formStatus.className = 'form-status error';
+      formStatus.textContent = 'This form is not connected yet. Add its Google Forms response URL and field entry IDs before submitting.';
+      return;
+    }
 
     submitBtn.disabled = true;
+    const originalButtonText = submitBtn.textContent;
     submitBtn.textContent = 'Submitting...';
     formStatus.textContent = '';
 
-    const formData = new FormData(joinForm);
+    const formData = new FormData(form);
 
     try {
-      if (googleFormUrl && !googleFormUrl.includes('YOUR_GOOGLE_FORM')) {
-        await fetch(googleFormUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: formData
-        });
-      }
-      joinForm.reset();
+      await fetch(googleFormUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: formData
+      });
+      form.reset();
       formStatus.className = 'form-status success';
-      formStatus.textContent = 'Application received! Welcome to IEEE SIGHT ASU—we will reach out on WhatsApp soon.';
+      formStatus.textContent = form.dataset.successMessage || 'Your response has been sent.';
     } catch (err) {
       formStatus.className = 'form-status error';
       formStatus.textContent = 'Connection issue while submitting. Please check your internet and try again.';
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit Application';
+      submitBtn.textContent = originalButtonText;
     }
   });
-}
+});

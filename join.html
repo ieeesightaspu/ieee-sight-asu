@@ -15,12 +15,17 @@
   <div id="main-site">
     <header class="site-header">
       <div class="header-inner">
-        <nav class="nav-links">
+        <nav class="nav-links" id="primary-navigation">
           <a href="./index.html">Home</a>
           <a href="./news.html">News &amp; Events</a>
-          <a href="./index.html#partnerships">Partnerships</a>
+          <a href="./partnership.html">Partnerships</a>
           <a href="./team.html">Team</a>
         </nav>
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </header>
 
@@ -32,7 +37,7 @@
 </div>
 
         <div class="form-card">
-          <form id="sight-join-form" data-google-form-url="YOUR_GOOGLE_FORM_RESPONSE_URL_HERE">
+          <form id="sight-join-form" data-google-form-url="YOUR_GOOGLE_FORM_RESPONSE_URL_HERE" data-success-message="Application received! Welcome to IEEE SIGHT ASU—we will reach out on WhatsApp soon.">
             <div class="form-group">
               <label for="fullName">Full Name *</label>
               <input type="text" id="fullName" name="entry.111111111" required />

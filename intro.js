@@ -1,6 +1,3 @@
-// 'hero'   : whole logo flies into the left hero panel
-// 'header' : globe flies to the top-left of the header
-// 'fade'   : loading screen fades out, logo already in the hero
 const MODE = 'hero';
 
 const $ = (s) => document.querySelector(s);
@@ -19,7 +16,6 @@ if (MODE === 'header') {
   $('.nav-brand').prepend(slot);
 }
 
-// Size the hero anchor to the scaled logo. An empty div has zero height.
 function fitAnchor() {
   const s = Math.min(anchor.clientWidth / logo.offsetWidth, 1);
   anchor.style.height = `${logo.offsetHeight * s}px`;
@@ -54,7 +50,6 @@ function reset() {
 function play() {
   reset();
 
-  // Start with the globe large and centred on screen.
   gsap.set(globe, {
     x: logo.offsetWidth / 2 - (globe.offsetLeft + globe.offsetWidth / 2),
     y: logo.offsetHeight / 2 - (globe.offsetTop + globe.offsetHeight / 2),

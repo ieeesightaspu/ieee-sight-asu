@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner With Us — IEEE SIGHT ASU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body class="subpage">
+  <div id="main-site">
+    <header class="site-header">
+      <div class="header-inner">
+        <nav class="nav-links" id="primary-navigation">
+          <a href="./index.html">Home</a>
+          <a href="./news.html">News &amp; Events</a>
+          <a href="./partnership.html" class="active">Partnerships</a>
+          <a href="./team.html">Team</a>
+        </nav>
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-actions">
+          <a href="./join.html" class="btn-primary">Join SIGHT</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section partnership-page">
+        <div class="partnership-hero">
+          <div class="partnership-hero-copy">
+            <span class="partnership-eyebrow">Collaborate for good</span>
+            <h1 class="hero-title">Make good ideas <span>go further.</span></h1>
+            <p class="hero-description">Bring us a community challenge, a fresh perspective, or a skill to share. Together, we can turn technology into practical impact.</p>
+            <a class="btn-primary" href="#partnership-inquiry">Start a conversation <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="partnership-highlight">
+            <span class="partnership-highlight-label">IEEE SIGHT ASU</span>
+            <p>One shared goal</p>
+            <strong>Technology that serves people.</strong>
+            <span class="partnership-highlight-mark" aria-hidden="true">SIGHT <span>×</span> YOU</span>
+          </div>
+        </div>
+
+        <div class="partnership-layout">
+          <aside class="partnership-aside">
+            <span class="partnership-section-label">Ways to work together</span>
+            <h2>Bring a challenge. We’ll bring student energy.</h2>
+            <ul class="partnership-options">
+              <li><span>01</span><div><strong>Community projects</strong><p>Explore practical, human-centered solutions to local needs.</p></div></li>
+              <li><span>02</span><div><strong>Workshops &amp; learning</strong><p>Share expertise, host a session, or help students build new skills.</p></div></li>
+              <li><span>03</span><div><strong>Mentorship &amp; resources</strong><p>Support student teams with guidance, tools, or an industry perspective.</p></div></li>
+            </ul>
+            <p class="partnership-aside-note">Have an idea that doesn’t fit a box? Tell us about it and we’ll shape the next step together.</p>
+          </aside>
+
+          <section class="partnership-inquiry" id="partnership-inquiry">
+            <div class="join-header">
+              <span class="partnership-section-label">Let’s get started</span>
+              <h2 class="hero-title">Tell us what you have in mind.</h2>
+              <p class="form-sub">Share a few details and our team can explore a meaningful way to collaborate.</p>
+            </div>
+
+            <div class="form-card partnership-form-card">
+              <form id="sight-partnership-form" data-google-form-url="YOUR_PARTNERSHIP_GOOGLE_FORM_RESPONSE_URL_HERE" data-success-message="Thanks for reaching out! Your partnership inquiry has been sent.">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="partner-organization">Organization or community *</label>
+                    <input type="text" id="partner-organization" name="entry.777777771" autocomplete="organization" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="partner-contact">Your name *</label>
+                    <input type="text" id="partner-contact" name="entry.777777772" autocomplete="name" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="partner-email">Work email *</label>
+                    <input type="email" id="partner-email" name="entry.777777773" autocomplete="email" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="partner-type">Organization type *</label>
+                    <select id="partner-type" name="entry.777777774" required>
+                      <option value="">Choose one</option>
+                      <option value="NGO or nonprofit">NGO or nonprofit</option>
+                      <option value="School or university">School or university</option>
+                      <option value="Company or industry">Company or industry</option>
+                      <option value="IEEE group">IEEE group</option>
+                      <option value="Community organization">Community organization</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="partner-idea">What would you like to explore? *</label>
+                  <select id="partner-idea" name="entry.777777775" required>
+                    <option value="">Choose a collaboration area</option>
+                    <option value="Community project">Community project</option>
+                    <option value="Workshop or training">Workshop or training</option>
+                    <option value="Mentorship or guest speaker">Mentorship or guest speaker</option>
+                    <option value="Technical challenge">Technical challenge</option>
+                    <option value="Resources or sponsorship">Resources or sponsorship</option>
+                    <option value="Other idea">Other idea</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="partner-details">Tell us a little more *</label>
+                  <textarea id="partner-details" name="entry.777777776" rows="4" required placeholder="What community need, idea, or opportunity would you like to work on together?"></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary btn-submit-compact">Send partnership inquiry</button>
+                </div>
+                <div class="form-status" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

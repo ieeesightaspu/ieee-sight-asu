@@ -25,9 +25,6 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* =========================================
-   SPLASH SCREEN & FLYING LOGO (INDEX ONLY)
-   ========================================= */
 #splash-backdrop {
   position: fixed;
   inset: 0;
@@ -69,9 +66,6 @@ body.subpage #main-site {
   visibility: visible;
 }
 
-/* =========================================
-   HEADER & NAVIGATION
-   ========================================= */
 .site-header {
   position: sticky;
   top: 0;
@@ -100,6 +94,33 @@ body.subpage #main-site {
   display: flex;
   align-items: center;
   gap: 28px;
+}
+
+.nav-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: var(--navy-mid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--white);
+}
+
+.nav-toggle:focus-visible,
+.nav-links a:focus-visible {
+  outline: 2px solid var(--sight-blue);
+  outline-offset: 3px;
 }
 
 .nav-links a {
@@ -160,9 +181,6 @@ body.subpage #main-site {
   background: rgba(255, 255, 255, 0.04);
 }
 
-/* =========================================
-   HERO SECTION
-   ========================================= */
 .hero {
   max-width: 1160px;
   margin: 0 auto;
@@ -232,9 +250,6 @@ body.subpage #main-site {
   gap: 12px;
 }
 
-/* =========================================
-   SECTIONS & CARDS
-   ========================================= */
 .section {
   max-width: 1160px;
   margin: 0 auto;
@@ -289,9 +304,6 @@ body.subpage #main-site {
   color: var(--text-muted);
 }
 
-/* =========================================
-   COLLAGE CAROUSEL
-   ========================================= */
 .section-header-row {
   display: flex;
   align-items: flex-end;
@@ -469,9 +481,6 @@ body.subpage #main-site {
   font-size: 14px;
 }
 
-/* =========================================
-   PARTNERSHIPS
-   ========================================= */
 .partner-box {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
@@ -530,9 +539,188 @@ body.subpage #main-site {
   margin-bottom: 18px;
 }
 
-/* =========================================
-   NEWS PAGE
-   ========================================= */
+.partnership-page {
+  padding-top: 40px;
+}
+
+.partnership-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 32px;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(28px, 5vw, 56px);
+  background: linear-gradient(120deg, #0b356c, #08244a 72%);
+  border: 1px solid rgba(25, 154, 214, 0.34);
+  border-radius: 16px;
+}
+
+.partnership-hero::after {
+  position: absolute;
+  top: -110px;
+  right: 28%;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(25, 154, 214, 0.2);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.partnership-hero-copy,
+.partnership-highlight {
+  position: relative;
+  z-index: 1;
+}
+
+.partnership-eyebrow,
+.partnership-section-label {
+  display: inline-block;
+  color: #6bc6f0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.partnership-hero .hero-title {
+  max-width: 620px;
+  margin: 14px 0;
+  font-size: clamp(34px, 5vw, 54px);
+}
+
+.partnership-hero .hero-description {
+  margin-bottom: 24px;
+}
+
+.partnership-hero .btn-primary span {
+  margin-left: 8px;
+}
+
+.partnership-highlight {
+  min-height: 240px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(145deg, rgba(25, 154, 214, 0.22), rgba(4, 33, 73, 0.84));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+}
+
+.partnership-highlight-label {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.partnership-highlight p {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.partnership-highlight strong {
+  max-width: 260px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(22px, 2.5vw, 30px);
+  line-height: 1.2;
+}
+
+.partnership-highlight-mark {
+  margin-top: 24px;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.partnership-highlight-mark span {
+  color: var(--sight-orange);
+}
+
+.partnership-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 32px;
+}
+
+.partnership-aside {
+  padding: 28px;
+  background: var(--navy-mid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.partnership-aside h2,
+.partnership-inquiry .join-header h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.partnership-aside h2 {
+  margin: 12px 0 24px;
+}
+
+.partnership-options {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.partnership-options li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+}
+
+.partnership-options li > span {
+  color: var(--sight-orange);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.partnership-options strong {
+  font-size: 14px;
+}
+
+.partnership-options p,
+.partnership-aside-note {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.partnership-aside-note {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.partnership-inquiry .join-header {
+  margin-bottom: 18px;
+}
+
+.partnership-inquiry .join-header h2 {
+  margin: 8px 0;
+}
+
+.partnership-form-card {
+  border-top: 3px solid var(--sight-blue);
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -727,9 +915,6 @@ body.subpage #main-site {
 .form-status.error { color: #ff7597; }
 
 
-/* =========================================
-   STATIC SIGHT MARGIN PATHS
-   ========================================= */
 .sight-bg-paths { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .sight-side { position: absolute; top: calc(50% - 300px); width: 200px; height: 600px; opacity: 0.7;
   -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); }
@@ -745,11 +930,7 @@ body.subpage #main-site {
 @media (prefers-reduced-motion: reduce) { .sight-node { animation-play-state: paused; } }
 #main-site > main { position: relative; z-index: 2; }
 #main-site > header { position: sticky; z-index: 100; }
-@media (max-width: 1100px) { .sight-bg-paths { display: none; } }
 
-/* =========================================
-   LOGO PIECES & GLOBE MASK
-   ========================================= */
 #flying-logo { display: block; aspect-ratio: 771 / 462; }
 #flying-logo .piece { position: absolute; display: block; }
 #globe-container { position: absolute; aspect-ratio: 1; }
@@ -766,6 +947,8 @@ body.subpage #main-site {
   .hero,
   .collage-grid,
   .partner-box,
+  .partnership-hero,
+  .partnership-layout,
   .news-grid,
   .join-layout,
   .form-row {
@@ -782,6 +965,14 @@ body.subpage #main-site {
     margin: 0 auto;
   }
 
+  .partnership-hero {
+    gap: 24px;
+  }
+
+  .partnership-highlight {
+    min-height: 190px;
+  }
+
   .pillars-grid {
     grid-template-columns: 1fr;
   }
@@ -791,7 +982,54 @@ body.subpage #main-site {
     height: auto;
   }
 
+  .header-inner {
+    position: relative;
+    padding: 12px 16px;
+  }
+
   .nav-links {
     display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
+    z-index: 101;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px;
+    background: var(--navy-mid);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
   }
+
+  .site-header.menu-open .nav-links {
+    display: flex;
+  }
+
+  .nav-links a {
+    padding: 12px;
+    border-bottom: 0;
+    border-radius: 5px;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: rgba(25, 154, 214, 0.12);
+  }
+
+  .nav-toggle {
+    display: flex;
+  }
+
+  .sight-side {
+    top: calc(50% - 260px);
+    width: 160px;
+    height: 520px;
+    opacity: 0.7;
+  }
+
+  .sight-side.left { left: -72px; }
+  .sight-side.right { right: -72px; }
 }
