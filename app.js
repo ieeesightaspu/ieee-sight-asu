@@ -34,6 +34,56 @@ document.querySelectorAll('.nav-toggle').forEach((toggle) => {
   });
 });
 
+const scrollRevealElements = document.querySelectorAll([
+  'main > section',
+  'main .section-header',
+  'main .section-header-row',
+  'main .hero-content',
+  'main .hero-left-slot',
+  'main .pillar-card',
+  'main .collage-carousel',
+  'main .partner-box',
+  'main .partner-info',
+  'main .partner-cta-card',
+  'main .filter-bar',
+  'main .news-grid',
+  'main .partnership-hero',
+  'main .partnership-aside',
+  'main .partnership-inquiry',
+  'main .join-header',
+  'main .form-card',
+  'main .status-banner',
+  'main .profile-view',
+  'main .editor-view',
+  'main .badges-grid',
+  'main .auth-box',
+  'main .dash-top',
+  'main .stat-pill',
+  'main .dash-card',
+  '[data-scroll-reveal]'
+].join(', '));
+
+if (
+  scrollRevealElements.length &&
+  'IntersectionObserver' in window &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
+  const scrollRevealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  document.body.classList.add('scroll-reveal-ready');
+  scrollRevealElements.forEach((element) => {
+    element.setAttribute('data-scroll-reveal', '');
+    scrollRevealObserver.observe(element);
+  });
+}
+
 const slides = document.querySelectorAll('.collage-slide');
 const dotsContainer = document.getElementById('carousel-dots');
 const prevBtn = document.getElementById('carousel-prev');
