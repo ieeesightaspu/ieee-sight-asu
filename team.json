@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Dr. Sharefa Murad",
+    "role": "Faculty Advisor",
+    "photo": "./assets/profsharefa.jpg",
+    "linkedin": "https://www.linkedin.com/in/sharefa-murad-6439b144"
+  },
+  {
+    "name": "Abdulrahman Quzmar",
+    "role": "Chair",
+    "photo": "./assets/abdelrahman.jpeg",
+    "linkedin": "https://www.linkedin.com/in/abdulrahman-quzmar-648bb9383"
+  },
+  {
+    "name": "Moath Hyajneh",
+    "role": "Vice Chair",
+    "photo": "./assets/moath.jpeg",
+    "linkedin": "https://www.linkedin.com/in/moath-hyajneh-048637396"
+  }
+]

@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Profile &amp; Badges — IEEE SIGHT ASU</title>
+  <meta name="description" content="View IEEE SIGHT member badges, verify membership, customize your profile character, and manage your membership card." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23042149'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23199AD6'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23F48120'/%3E%3Ccircle cx='33' cy='42' r='12' fill='%23E61E4D'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="./app.js" defer></script>
+  <style>
+    .lookup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      max-width: 640px;
+    }
+    .lookup-field,
+    .claim-field {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 200px;
+    }
+    .lookup-field label,
+    .claim-field label {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .lookup-bar input,
+    .claim-bar input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .lookup-bar input:focus,
+    .claim-bar input:focus { border-color: var(--sight-blue); }
+
+    .status-banner {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+      max-width: 640px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .status-banner.on { display: block; }
+    .status-banner.error { border-color: rgba(230, 30, 77, 0.5); }
+    .status-banner a { color: #6bc6f0; font-weight: 600; }
+
+    .profile-view, .editor-view { display: none; }
+    .profile-view.on, .editor-view.on { display: block; }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 540px) 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .card-stage { width: 100%; overflow-x: auto; }
+    #sight-card {
+      width: 540px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #062856;
+      border: 1px solid rgba(25, 154, 214, 0.35);
+      color: var(--white);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .sc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      background: #042149;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sc-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .sc-brand span { color: var(--sight-blue); }
+    .sc-branch {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .sc-body {
+      display: flex;
+      gap: 20px;
+      padding: 22px;
+      align-items: center;
+    }
+    .sc-avatar-box {
+      width: 132px;
+      height: 158px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--sight-blue);
+      background: #042149;
+      flex-shrink: 0;
+    }
+    .sc-avatar-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .sc-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sc-role {
+      display: inline-block;
+      width: fit-content;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(25, 154, 214, 0.18);
+      color: #6bc6f0;
+    }
+    .sc-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+    .sc-major { font-size: 13.5px; color: var(--text-muted); }
+    .sc-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sc-meta-k {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+    .sc-meta-v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .sc-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .sc-mini-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #042149;
+      border: 2px solid var(--sight-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .sc-mini-badge svg { width: 14px; height: 14px; }
+    .sc-mini-badge img { width: 100%; height: 100%; object-fit: cover; }
+
+    .sc-stripe { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 6px; }
+    .sc-stripe span:nth-child(1) { background: var(--sight-blue); }
+    .sc-stripe span:nth-child(2) { background: var(--sight-orange); }
+    .sc-stripe span:nth-child(3) { background: var(--sight-crimson); }
+
+    .card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    /* Badges & Claim Bar */
+    .badges-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .badges-head h3 { font-family: 'Montserrat', sans-serif; font-size: 19px; font-weight: 800; }
+    .badges-count { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #6bc6f0; }
+
+    .claim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .lookup-field input,
+    .claim-field input {
+      width: 100%;
+      min-width: 0;
+      flex: initial;
+    }
+    .claim-msg {
+      font-size: 13px;
+      min-height: 20px;
+      margin-bottom: 14px;
+      color: var(--text-muted);
+    }
+    .claim-msg.ok { color: #6be89e; }
+    .claim-msg.err { color: #ff7597; }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+    .badge-medal {
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .badge-medal.locked {
+      opacity: 0.42;
+      background: transparent;
+    }
+    .badge-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--navy-deep);
+      border: 2px solid var(--sight-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .badge-medal.locked .badge-circle {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .badge-circle svg { width: 24px; height: 24px; }
+    .badge-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .badge-medal h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badge-medal p {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .badge-date {
+      margin-top: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Pixel Character Editor */
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .editor-preview {
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 90px;
+    }
+    .editor-preview canvas {
+      width: 200px;
+      height: 240px;
+      border-radius: 10px;
+      border: 2px solid var(--sight-blue);
+      image-rendering: pixelated;
+    }
+    .editor-preview-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .editor-preview-actions button { width: 100%; }
+
+    .editor-panel {
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .av-sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 16px 0 8px;
+    }
+    .av-sec-title:first-child { margin-top: 0; }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      background: var(--navy-deep);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.on { background: var(--sight-blue); border-color: var(--sight-blue); color: var(--white); }
+    .dot-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+    .dot.on { border-color: var(--white); outline: 2px solid var(--sight-blue); outline-offset: 2px; }
+
+    @media (max-width: 920px) {
+      .profile-layout, .editor-layout { grid-template-columns: 1fr; }
+      .editor-preview { position: static; }
+      #sight-card { width: 100%; min-width: 310px; }
+      .sc-body { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body class="subpage">
+
+  <div id="main-site">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="./index.html" class="nav-brand">
+          <div class="nav-brand-badge"><span class="blue">IEEE</span> SIGHT</div>
+          <div class="nav-brand-divider"></div>
+          <span class="nav-brand-branch">IEEE ASU Student Branch</span>
+        </a>
+
+        <nav class="nav-links" id="primary-navigation">
+          <a href="./index.html">Home</a>
+          <a href="./news.html">News &amp; Events</a>
+          <a href="./partnership.html">Partnerships</a>
+          <a href="./team.html">Team</a>
+          <a href="./profile.html" class="active">Member Profile</a>
+        </nav>
+
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div class="nav-actions">
+          <a href="./join.html" class="btn-primary">Join SIGHT</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section">
+        <div class="section-header">
+          <h2>IEEE SIGHT Member Profile</h2>
+          <p>Enter your IEEE Member ID to view your SIGHT badges, customize your pixel character, and download your membership card.</p>
+        </div>
+
+        <form class="lookup-bar" id="lookupForm">
+          <div class="lookup-field">
+            <label for="ieeeIdInput">IEEE Member ID</label>
+            <input type="text" id="ieeeIdInput" inputmode="numeric" maxlength="12" required />
+          </div>
+          <button type="submit" class="btn-primary" id="lookupBtn">Load Profile</button>
+        </form>
+
+        <div class="status-banner" id="statusBanner"></div>
+
+        <!-- VERIFICATION SCREENSHOT FORM -->
+        <form class="form-card" id="verifyForm" style="display:none; max-width:520px; margin-bottom:28px;">
+          <h3 style="font-family:'Montserrat',sans-serif; font-size:18px; margin-bottom:6px;">Verify SIGHT Membership</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">
+            Upload a screenshot showing your IEEE SIGHT committee or membership confirmation. Once approved, your profile and character editor will unlock.
+          </p>
+          <div class="form-group">
+            <label for="vName">Full Name</label>
+            <input type="text" id="vName" required />
+          </div>
+          <div class="form-group">
+            <label for="vMajor">Major</label>
+            <input type="text" id="vMajor" required />
+          </div>
+          <div class="form-group">
+            <label for="vFile">Evidence Screenshot (PNG or JPG, max 4 MB)</label>
+            <input type="file" id="vFile" accept="image/png,image/jpeg,image/webp" required />
+          </div>
+          <button type="submit" class="btn-primary" id="vSubmitBtn">Submit for Review</button>
+        </form>
+
+        <!-- PROFILE & BADGES VIEW -->
+        <div class="profile-view" id="profileView">
+          <div class="profile-layout">
+            <div>
+              <div class="card-stage">
+                <div id="sight-card">
+                  <div class="sc-head">
+                    <div class="sc-brand"><span>IEEE</span> SIGHT</div>
+                    <div class="sc-branch">ASU Student Branch</div>
+                  </div>
+                  <div class="sc-body">
+                    <div class="sc-avatar-box">
+                      <canvas id="cardAvatarCanvas" width="200" height="240"></canvas>
+                    </div>
+                    <div class="sc-info">
+                      <span class="sc-role" id="cardRole">SIGHT Member</span>
+                      <div class="sc-name" id="cardName">Member Name</div>
+                      <div class="sc-major" id="cardMajor">Applied Science Private University</div>
+                      <div class="sc-meta">
+                        <div>
+                          <span class="sc-meta-k">IEEE ID</span>
+                          <span class="sc-meta-v" id="cardId">00000000</span>
+                        </div>
+                        <div class="sc-badges-row" id="cardBadgesRow" aria-label="Earned badges"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sc-stripe"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button type="button" class="btn-primary" id="btnOpenEditor">Edit Character</button>
+                <button type="button" class="btn-secondary" id="btnDownloadCard">Download Card (PNG)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="badges-head">
+                <h3>Badge Collection</h3>
+                <span class="badges-count" id="badgesCountLabel">0 / 0 Unlocked</span>
+              </div>
+
+              <form class="claim-bar" id="claimForm">
+                <div class="claim-field">
+                  <label for="claimCodeInput">Workshop claim code</label>
+                  <input type="text" id="claimCodeInput" maxlength="24" required />
+                </div>
+                <button type="submit" class="btn-secondary" id="claimBtn">Claim Badge</button>
+              </form>
+              <div class="claim-msg" id="claimMsg"></div>
+
+              <div class="badges-grid" id="badgesGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PIXEL CHARACTER EDITOR VIEW -->
+        <div class="editor-view" id="editorView">
+          <div class="editor-layout">
+            <div class="editor-preview">
+              <canvas id="editAvatarCanvas" width="200" height="240"></canvas>
+              <div class="editor-preview-actions">
+                <button type="button" class="btn-primary" id="btnSaveAvatar">Save Character</button>
+                <button type="button" class="btn-secondary" id="btnRandomize">Randomize</button>
+                <button type="button" class="btn-secondary" id="btnCancelEdit">Back to Profile</button>
+              </div>
+              <span id="saveMsg" style="font-size:12.5px;color:var(--text-muted);text-align:center;"></span>
+            </div>
+
+            <div class="editor-panel" id="avatarControls"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p class="footer-brand">IEEE SIGHT ASU — Applied Science Private University</p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="./index.html">Home</a>
+          <a href="./news.html">News &amp; Events</a>
+          <a href="./partnership.html">Partnerships</a>
+          <a href="./team.html">Team</a>
+          <a href="./profile.html">Member Profile</a>
+          <a href="./join.html">Join SIGHT</a>
+          <a href="https://ieeeasu.org" target="_blank" rel="noopener noreferrer">IEEE ASU Student Branch</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxWTS1GkfONfyOWGbgaSma-ooLpbmqmtGIFYvvP1BBiJggd3uXEv4yYVCbFbm9Mf1eR/exec';
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let currentMember = null;
+    let badgeCatalog = [];
+
+    const DEFAULT_AVATAR = {
+      gender: 'female',
+      skin: 1,
+      hair: 'hijab_classic',
+      hairColor: 0,
+      expr: 'happy',
+      eyeColor: 0,
+      acc: 'none',
+      outfit: 'hoodie',
+      outfitColor: 0,
+      bg: 'sightNavy'
+    };
+
+    let avatar = { ...DEFAULT_AVATAR };
+
+    const BADGE_ICONS = {
+      rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+      booth: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/><path d="M12 3v6"/></svg>',
+      code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+      globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+      trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+      star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    };
+
+    function renderBadgeIcon(iconVal, title) {
+      if (typeof iconVal === 'string' && (iconVal.startsWith('./') || /^https?:\/\//i.test(iconVal))) {
+        return '<img src="' + esc(iconVal) + '" alt="' + esc(title) + '" />';
+      }
+      return BADGE_ICONS[iconVal] || BADGE_ICONS.star;
+    }
+
+    const SKINS = [
+      { main: '#fde2cc', shade: '#e8c1a3', blush: '#f7b2a6' },
+      { main: '#f3cfa9', shade: '#d9ae84', blush: '#ea9f8f' },
+      { main: '#dfb083', shade: '#c28f61', blush: '#d68a76' },
+      { main: '#c58c5f', shade: '#a66e44', blush: '#be755d' },
+      { main: '#96613e', shade: '#76482b', blush: '#91503c' },
+      { main: '#694028', shade: '#4e2d1a', blush: '#6b3626' }
+    ];
+
+    const HAIR_COLORS = [
+      { main: '#1e202b', shade: '#10121a', hi: '#3a3f54' },
+      { main: '#472c1e', shade: '#2f1c12', hi: '#694532' },
+      { main: '#7a4928', shade: '#593319', hi: '#9c633b' },
+      { main: '#cfa052', shade: '#ab7e36', hi: '#e6bd73' },
+      { main: '#8f322c', shade: '#6b211c', hi: '#b54a43' },
+      { main: '#082d5e', shade: '#042149', hi: '#199AD6' },
+      { main: '#4c7365', shade: '#355449', hi: '#699484' },
+      { main: '#a86475', shade: '#824756', hi: '#c98596' },
+      { main: '#d9cfc1', shade: '#b5a998', hi: '#ede6dc' },
+      { main: '#199AD6', shade: '#0d6e9e', hi: '#6bc6f0' }
+    ];
+
+    const EYE_COLORS = ['#221b18', '#5c4028', '#199AD6', '#2e7d57', '#5a6b7c'];
+
+    const OUTFIT_COLORS = [
+      { main: '#199AD6', shade: '#0d6e9e', hi: '#6bc6f0' },
+      { main: '#082d5e', shade: '#042149', hi: '#1a4b8c' },
+      { main: '#F48120', shade: '#c25e0a', hi: '#ffab66' },
+      { main: '#E61E4D', shade: '#ab1136', hi: '#ff7597' },
+      { main: '#334155', shade: '#1e293b', hi: '#526580' },
+      { main: '#1f5c4d', shade: '#133d33', hi: '#337d6b' },
+      { main: '#d8dee9', shade: '#b5c0d4', hi: '#eef2f8' }
+    ];
+
+    const HAIR_STYLES = [
+      { id: 'short', label: 'Short' },
+      { id: 'fluffy', label: 'Curly' },
+      { id: 'messy', label: 'Messy' },
+      { id: 'sidepart', label: 'Side Part' },
+      { id: 'spiky', label: 'Spiky' },
+      { id: 'long', label: 'Long' },
+      { id: 'wavy', label: 'Wavy' },
+      { id: 'bob', label: 'Bob' },
+      { id: 'ponytail', label: 'Ponytail' },
+      { id: 'hijab_classic', label: 'Hijab Classic' },
+      { id: 'hijab_draped', label: 'Hijab Draped' },
+      { id: 'hijab_modern', label: 'Hijab Tucked' }
+    ];
+
+    const EXPR_STYLES = [
+      { id: 'happy', label: 'Smile' },
+      { id: 'grin', label: 'Big Grin' },
+      { id: 'chill', label: 'Chill' },
+      { id: 'wink', label: 'Wink' },
+      { id: 'starry', label: 'Excited' },
+      { id: 'focused', label: 'Focused' }
+    ];
+
+    const ACC_STYLES = [
+      { id: 'none', label: 'None' },
+      { id: 'glasses_sq', label: 'Square Glasses' },
+      { id: 'glasses_rd', label: 'Round Glasses' },
+      { id: 'shades', label: 'Shades' },
+      { id: 'headphones', label: 'Headphones' },
+      { id: 'gradcap', label: 'Grad Cap' },
+      { id: 'cap', label: 'SIGHT Cap' }
+    ];
+
+    const OUTFIT_STYLES = [
+      { id: 'hoodie', label: 'SIGHT Zip Hoodie' },
+      { id: 'crewneck', label: 'SIGHT Crewneck' },
+      { id: 'blazer', label: 'Smart Blazer' },
+      { id: 'varsity', label: 'Campus Jacket' },
+      { id: 'striped', label: 'Knit Sweater' },
+      { id: 'polo', label: 'SIGHT Polo' }
+    ];
+
+    const BG_STYLES = [
+      { id: 'sightNavy', label: 'SIGHT Navy' },
+      { id: 'sightGrid', label: 'Tech Grid' },
+      { id: 'sky', label: 'Soft Sky' },
+      { id: 'warm', label: 'Warm Sunset' },
+      { id: 'mint', label: 'Mint Grid' },
+      { id: 'slate', label: 'Deep Slate' }
+    ];
+
+    function drawAvatar(canvasEl, av) {
+      const ctx = canvasEl.getContext('2d');
+      const px = (x, y, c, w = 1, h = 1) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(x * 10, y * 10, w * 10, h * 10);
+      };
+
+      ctx.clearRect(0, 0, 200, 240);
+      const skin = SKINS[av.skin] || SKINS[1];
+      const hc = HAIR_COLORS[av.hairColor] || HAIR_COLORS[0];
+      const oc = OUTFIT_COLORS[av.outfitColor] || OUTFIT_COLORS[0];
+      const eyeC = EYE_COLORS[av.eyeColor] || EYE_COLORS[0];
+      const isHijab = av.hair.startsWith('hijab_');
+      const isFem = av.gender === 'female';
+
+      if (av.bg === 'sightNavy') {
+        px(0, 0, '#042149', 20, 24); px(0, 16, '#082d5e', 20, 8);
+        [[2, 2, '#199AD6'], [17, 3, '#F48120'], [3, 9, '#E61E4D'], [16, 12, '#199AD6']].forEach(([x, y, c]) => px(x, y, c));
+      } else if (av.bg === 'sightGrid') {
+        px(0, 0, '#062856', 20, 24);
+        for (let i = 0; i < 20; i += 4) px(i, 0, 'rgba(25,154,214,0.16)', 1, 24);
+        for (let j = 0; j < 24; j += 4) px(0, j, 'rgba(25,154,214,0.16)', 20, 1);
+      } else if (av.bg === 'sky') {
+        px(0, 0, '#dbeafe', 20, 24); px(0, 16, '#bfdbfe', 20, 8);
+      } else if (av.bg === 'warm') {
+        px(0, 0, '#ffedd5', 20, 24); px(0, 16, '#fed7aa', 20, 8);
+      } else if (av.bg === 'mint') {
+        px(0, 0, '#dcfce7', 20, 24);
+        for (let i = 0; i < 20; i += 4) px(i, 0, 'rgba(16,185,129,0.12)', 1, 24);
+        for (let j = 0; j < 24; j += 4) px(0, j, 'rgba(16,185,129,0.12)', 20, 1);
+      } else {
+        px(0, 0, '#131d38', 20, 24); px(0, 17, '#1e2948', 20, 7);
+      }
+
+      if (av.hair === 'long') {
+        px(4, 5, hc.shade, 12, 16); px(5, 6, hc.main, 10, 14);
+      } else if (av.hair === 'wavy') {
+        px(3, 7, hc.shade, 14, 13); px(4, 5, hc.main, 12, 15); px(3, 19, hc.main, 3, 2); px(14, 19, hc.main, 3, 2);
+      } else if (av.hair === 'bob') {
+        px(4, 6, hc.shade, 12, 10); px(5, 6, hc.main, 10, 9);
+      } else if (av.hair === 'ponytail') {
+        px(14, 6, hc.shade, 3, 8); px(15, 7, hc.main, 2, 7); px(16, 13, hc.shade, 2, 2);
+      } else if (isHijab) {
+        px(4, 4, hc.shade, 12, 14); px(5, 3, hc.main, 10, 14);
+      }
+
+      const sL = isFem ? 4 : 3;
+      const sW = isFem ? 12 : 14;
+      px(8, 14, skin.main, 4, 3); px(8, 15, skin.shade, 4, 1);
+      px(sL + 1, 17, oc.main, sW - 2, 1); px(sL, 18, oc.main, sW, 6);
+      px(sL, 19, oc.shade, 1, 5); px(sL + sW - 1, 19, oc.shade, 1, 5);
+
+      if (av.outfit === 'hoodie') {
+        px(6, 17, oc.shade, 8, 1); px(9, 17, '#e2e8f0', 2, 7);
+        px(8, 18, '#f8fafc', 1, 3); px(11, 18, '#f8fafc', 1, 3);
+        px(12, 19, '#F48120', 2, 1); px(13, 20, '#ffffff', 1, 1);
+      } else if (av.outfit === 'crewneck') {
+        px(7, 17, '#f8fafc', 6, 1); px(8, 17, skin.main, 4, 1);
+        px(sL + 1, 20, oc.hi, sW - 2, 1); px(12, 19, '#F48120', 2, 1);
+      } else if (av.outfit === 'blazer') {
+        px(8, 17, '#f8fafc', 4, 7); px(7, 17, oc.shade, 1, 3); px(12, 17, oc.shade, 1, 3);
+        px(7, 20, oc.hi, 1, 4); px(12, 20, oc.hi, 1, 4); px(13, 19, '#199AD6', 1, 1);
+      } else if (av.outfit === 'varsity') {
+        px(sL, 18, '#f1f5f9', 2, 6); px(sL + sW - 2, 18, '#f1f5f9', 2, 6);
+        px(7, 17, '#f1f5f9', 6, 1); px(8, 17, skin.main, 4, 1);
+        px(9, 18, oc.shade, 2, 6); px(12, 19, '#f1f5f9', 1, 2);
+      } else if (av.outfit === 'striped') {
+        px(7, 17, oc.shade, 6, 1); px(sL, 19, '#f1f5f9', sW, 1); px(sL, 21, '#f1f5f9', sW, 1);
+      } else if (av.outfit === 'polo') {
+        px(7, 17, oc.hi, 2, 1); px(11, 17, oc.hi, 2, 1);
+        px(9, 18, oc.shade, 2, 3); px(9, 19, '#f8fafc', 1, 1); px(12, 19, '#F48120', 1, 1);
+      }
+
+      if (!isHijab) { px(5, 10, skin.shade, 1, 2); px(14, 10, skin.shade, 1, 2); }
+      px(6, 6, skin.main, 8, 8); px(7, 14, skin.main, 6, 1);
+      px(13, 12, skin.shade, 1, 2); px(12, 14, skin.shade, 1, 1);
+
+      if (isFem || av.expr === 'happy' || av.expr === 'starry') {
+        px(6, 11, skin.blush, 1, 1); px(13, 11, skin.blush, 1, 1);
+      }
+
+      const browC = av.hairColor >= 8 ? '#523b2c' : hc.shade;
+      px(7, 8, browC, 2, 1); px(11, 8, browC, 2, 1);
+      if (av.expr === 'focused') { px(8, 9, browC, 1, 1); px(11, 9, browC, 1, 1); }
+
+      const drawEye = (x, winking) => {
+        if (winking) { px(x, 10, '#18181b', 2, 1); return; }
+        px(x, 9, '#ffffff', 2, 2);
+        px(x === 7 ? 8 : 11, 9, '#141418', 1, 2);
+        px(x === 7 ? 7 : 12, 10, eyeC, 1, 1);
+        if (av.expr === 'starry') {
+          px(x === 7 ? 8 : 11, 9, '#ffffff', 1, 1);
+          px(x === 7 ? 7 : 12, 9, '#199AD6', 1, 1);
+        }
+      };
+      drawEye(7, false);
+      drawEye(11, av.expr === 'wink');
+      if (isFem) { px(6, 9, '#1f1b24', 1, 1); px(13, 9, '#1f1b24', 1, 1); }
+
+      if (av.expr === 'happy' || av.expr === 'wink') {
+        px(8, 12, '#7c3f38', 1, 1); px(9, 13, '#7c3f38', 2, 1); px(11, 12, '#7c3f38', 1, 1);
+      } else if (av.expr === 'grin') {
+        px(8, 12, '#ffffff', 4, 1); px(8, 13, '#7c3f38', 4, 1);
+      } else if (av.expr === 'starry') {
+        px(9, 12, '#7c3f38', 2, 2); px(9, 12, '#ffffff', 2, 1);
+      } else if (av.expr === 'chill') {
+        px(9, 12, '#7c3f38', 3, 1);
+      } else {
+        px(9, 12, '#7c3f38', 2, 1);
+      }
+
+      if (av.hair === 'short') {
+        px(5, 4, hc.main, 10, 3); px(6, 3, hc.main, 8, 1); px(7, 4, hc.hi, 5, 1);
+        px(5, 7, hc.shade, 1, 3); px(14, 7, hc.shade, 1, 3);
+      } else if (av.hair === 'fluffy') {
+        px(5, 3, hc.main, 10, 4); px(6, 2, hc.hi, 3, 1); px(11, 2, hc.hi, 3, 1);
+        px(4, 5, hc.shade, 1, 4); px(15, 5, hc.shade, 1, 4);
+        px(6, 7, hc.main, 2, 1); px(9, 7, hc.main, 2, 1); px(12, 7, hc.main, 2, 1);
+      } else if (av.hair === 'messy') {
+        px(5, 4, hc.main, 10, 3); px(6, 3, hc.hi, 7, 1);
+        px(6, 7, hc.main, 1, 1); px(8, 7, hc.main, 2, 1); px(12, 7, hc.main, 2, 1);
+        px(5, 7, hc.shade, 1, 2); px(14, 7, hc.shade, 1, 2);
+      } else if (av.hair === 'sidepart') {
+        px(5, 4, hc.main, 10, 3); px(6, 3, hc.hi, 8, 1); px(6, 7, hc.main, 5, 1);
+        px(5, 7, hc.shade, 1, 3); px(14, 7, hc.shade, 1, 2);
+      } else if (av.hair === 'spiky') {
+        px(5, 4, hc.main, 10, 3); px(6, 2, hc.main, 1, 2); px(9, 2, hc.hi, 2, 2); px(13, 2, hc.main, 1, 2);
+        px(5, 7, hc.shade, 1, 2); px(14, 7, hc.shade, 1, 2);
+      } else if (av.hair === 'long' || av.hair === 'wavy') {
+        px(5, 4, hc.main, 10, 3); px(6, 3, hc.hi, 8, 1);
+        px(5, 7, hc.main, 1, 9); px(14, 7, hc.main, 1, 9);
+        px(6, 7, hc.shade, 2, 1); px(12, 7, hc.shade, 2, 1);
+      } else if (av.hair === 'bob') {
+        px(5, 4, hc.main, 10, 3); px(6, 3, hc.hi, 8, 1);
+        px(5, 7, hc.main, 1, 8); px(14, 7, hc.main, 1, 8);
+        px(6, 7, hc.main, 3, 1); px(11, 7, hc.main, 3, 1);
+      } else if (av.hair === 'ponytail') {
+        px(5, 4, hc.main, 10, 3); px(6, 3, hc.hi, 8, 1);
+        px(5, 7, hc.shade, 1, 3); px(14, 7, hc.shade, 1, 3);
+      } else if (isHijab) {
+        px(6, 6, hc.shade, 8, 1); px(5, 4, hc.main, 10, 2); px(6, 3, hc.hi, 8, 1);
+        px(5, 6, hc.main, 1, 9); px(14, 6, hc.main, 1, 9);
+        px(6, 15, hc.main, 8, 1); px(7, 15, hc.shade, 6, 1);
+        if (av.hair === 'hijab_classic') {
+          px(5, 16, hc.main, 10, 3); px(6, 19, hc.main, 8, 1); px(7, 17, hc.hi, 6, 1); px(6, 18, hc.shade, 8, 1);
+        } else if (av.hair === 'hijab_draped') {
+          px(5, 16, hc.main, 10, 2); px(5, 18, hc.main, 5, 4); px(6, 18, hc.hi, 2, 3); px(10, 17, hc.shade, 4, 2);
+        } else {
+          px(6, 16, hc.main, 8, 1); px(7, 16, hc.hi, 6, 1);
+        }
+      }
+
+      if (av.acc === 'glasses_sq') {
+        px(6, 8, '#1e293b', 3, 1); px(11, 8, '#1e293b', 3, 1);
+        px(6, 11, '#1e293b', 3, 1); px(11, 11, '#1e293b', 3, 1);
+        px(6, 9, '#1e293b', 1, 2); px(13, 9, '#1e293b', 1, 2); px(9, 9, '#1e293b', 2, 1);
+        px(7, 9, 'rgba(186,230,253,0.35)', 2, 2); px(11, 9, 'rgba(186,230,253,0.35)', 2, 2);
+      } else if (av.acc === 'glasses_rd') {
+        px(7, 8, '#926c3b', 2, 1); px(11, 8, '#926c3b', 2, 1);
+        px(7, 11, '#926c3b', 2, 1); px(11, 11, '#926c3b', 2, 1);
+        px(6, 9, '#926c3b', 1, 2); px(13, 9, '#926c3b', 1, 2); px(9, 9, '#926c3b', 2, 1);
+        px(7, 9, 'rgba(255,255,255,0.22)', 2, 2); px(11, 9, 'rgba(255,255,255,0.22)', 2, 2);
+      } else if (av.acc === 'shades') {
+        px(6, 9, '#0f172a', 4, 2); px(10, 9, '#0f172a', 4, 2);
+        px(7, 9, '#199AD6', 1, 1); px(11, 9, '#199AD6', 1, 1);
+      } else if (av.acc === 'headphones') {
+        px(5, 3, '#1e293b', 10, 1); px(4, 4, '#1e293b', 1, 5); px(15, 4, '#1e293b', 1, 5);
+        px(3, 8, '#0f172a', 2, 5); px(15, 8, '#0f172a', 2, 5);
+        px(3, 10, '#F48120', 1, 2); px(16, 10, '#F48120', 1, 2);
+      } else if (av.acc === 'gradcap') {
+        px(4, 3, '#111827', 12, 1); px(6, 2, '#1e293b', 8, 1); px(7, 4, '#111827', 6, 1);
+        px(15, 4, '#F48120', 1, 3); px(15, 7, '#eab308', 2, 1);
+      } else if (av.acc === 'cap') {
+        px(5, 3, '#199AD6', 10, 2); px(4, 5, '#082d5e', 13, 1); px(9, 4, '#ffffff', 2, 1);
+      }
+    }
+
+    function showStatus(html, isError) {
+      const box = $('statusBanner');
+      box.innerHTML = html;
+      box.className = 'status-banner on' + (isError ? ' error' : '');
+    }
+
+    function hideStatus() {
+      $('statusBanner').className = 'status-banner';
+    }
+
+    function renderProfile() {
+      $('cardName').textContent = currentMember.name || 'SIGHT Member';
+      $('cardMajor').textContent = currentMember.major || 'Applied Science Private University';
+      $('cardRole').textContent = currentMember.role || 'SIGHT Member';
+      $('cardId').textContent = currentMember.ieee_id;
+
+      const earnedSet = new Set(currentMember.badges || []);
+      const unlockedBadges = badgeCatalog.filter(b => earnedSet.has(b.badge_id));
+      $('badgesCountLabel').textContent = unlockedBadges.length + ' / ' + badgeCatalog.length + ' Unlocked';
+
+      drawAvatar($('cardAvatarCanvas'), avatar);
+
+      const miniRow = $('cardBadgesRow');
+      miniRow.innerHTML = '';
+      unlockedBadges.forEach(b => {
+        const span = document.createElement('span');
+        span.className = 'sc-mini-badge';
+        span.title = b.title;
+        span.style.borderColor = b.accent || '#199AD6';
+        span.style.color = b.accent || '#199AD6';
+        span.innerHTML = renderBadgeIcon(b.icon, b.title);
+        miniRow.appendChild(span);
+      });
+
+      const grid = $('badgesGrid');
+      grid.innerHTML = '';
+      badgeCatalog.forEach(b => {
+        const unlocked = earnedSet.has(b.badge_id);
+        const accent = /^#[\da-f]{6}$/i.test(b.accent || '') ? b.accent : '#199AD6';
+        const el = document.createElement('article');
+        el.className = 'badge-medal' + (unlocked ? '' : ' locked');
+        el.innerHTML = `
+          <div class="badge-circle" style="${unlocked ? 'border-color:' + accent + ';color:' + accent + ';' : 'color:var(--text-muted);'}">
+            ${renderBadgeIcon(b.icon, b.title)}
+          </div>
+          <h4>${esc(b.title)}</h4>
+          <p>${esc(b.description)}</p>
+          <span class="badge-date">${unlocked ? esc(b.date) : 'Locked'}</span>
+        `;
+        grid.appendChild(el);
+      });
+
+      $('editorView').classList.remove('on');
+      $('profileView').classList.add('on');
+    }
+
+    function renderAvatarControls() {
+      const root = $('avatarControls');
+      root.innerHTML = '';
+
+      const addSection = (title, content) => {
+        const h = document.createElement('div');
+        h.className = 'av-sec-title';
+        h.textContent = title;
+        root.appendChild(h);
+        root.appendChild(content);
+      };
+
+      const mkChips = (items, active, onPick) => {
+        const g = document.createElement('div');
+        g.className = 'chip-grid';
+        items.forEach(it => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (it.id === active ? ' on' : '');
+          b.textContent = it.label;
+          b.onclick = () => { onPick(it.id); renderAvatarControls(); drawAvatar($('editAvatarCanvas'), avatar); };
+          g.appendChild(b);
+        });
+        return g;
+      };
+
+      const mkDots = (colors, activeIdx, onPick) => {
+        const g = document.createElement('div');
+        g.className = 'dot-row';
+        colors.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'dot' + (idx === activeIdx ? ' on' : '');
+          b.style.background = typeof c === 'string' ? c : c.main;
+          b.onclick = () => { onPick(idx); renderAvatarControls(); drawAvatar($('editAvatarCanvas'), avatar); };
+          g.appendChild(b);
+        });
+        return g;
+      };
+
+      addSection('Base Style', mkChips([{ id: 'female', label: 'Female' }, { id: 'male', label: 'Male' }], avatar.gender, v => {
+        avatar.gender = v;
+        if (v === 'male' && avatar.hair.startsWith('hijab_')) avatar.hair = 'short';
+      }));
+      addSection('Skin Tone', mkDots(SKINS, avatar.skin, v => avatar.skin = v));
+      addSection('Hair & Hijab', mkChips(HAIR_STYLES, avatar.hair, v => avatar.hair = v));
+      addSection('Hair / Hijab Color', mkDots(HAIR_COLORS, avatar.hairColor, v => avatar.hairColor = v));
+      addSection('Expression', mkChips(EXPR_STYLES, avatar.expr, v => avatar.expr = v));
+      addSection('Eye Color', mkDots(EYE_COLORS, avatar.eyeColor, v => avatar.eyeColor = v));
+      addSection('Glasses & Accessories', mkChips(ACC_STYLES, avatar.acc, v => avatar.acc = v));
+      addSection('SIGHT Outfit', mkChips(OUTFIT_STYLES, avatar.outfit, v => avatar.outfit = v));
+      addSection('Outfit Color', mkDots(OUTFIT_COLORS, avatar.outfitColor, v => avatar.outfitColor = v));
+      addSection('Avatar Background', mkChips(BG_STYLES, avatar.bg, v => avatar.bg = v));
+    }
+
+    function randomizeAvatar() {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      avatar.gender = Math.random() < 0.5 ? 'female' : 'male';
+      avatar.skin = Math.floor(Math.random() * SKINS.length);
+      const pool = avatar.gender === 'female'
+        ? HAIR_STYLES
+        : HAIR_STYLES.filter(h => !h.id.startsWith('hijab_') && h.id !== 'long' && h.id !== 'wavy' && h.id !== 'ponytail');
+      avatar.hair = pick(pool).id;
+      avatar.hairColor = Math.floor(Math.random() * (avatar.hair.startsWith('hijab_') ? HAIR_COLORS.length : 5));
+      avatar.expr = pick(EXPR_STYLES).id;
+      avatar.eyeColor = Math.floor(Math.random() * EYE_COLORS.length);
+      avatar.acc = Math.random() < 0.45 ? 'none' : pick(ACC_STYLES).id;
+      avatar.outfit = pick(OUTFIT_STYLES).id;
+      avatar.outfitColor = Math.floor(Math.random() * OUTFIT_COLORS.length);
+      avatar.bg = pick(BG_STYLES).id;
+      renderAvatarControls();
+      drawAvatar($('editAvatarCanvas'), avatar);
+    }
+
+    async function loadMember(id) {
+      hideStatus();
+      $('verifyForm').style.display = 'none';
+      $('profileView').classList.remove('on');
+      $('editorView').classList.remove('on');
+      $('claimMsg').textContent = '';
+
+      $('lookupBtn').disabled = true;
+      $('lookupBtn').textContent = 'Checking...';
+      try {
+        const res = await fetch(API_URL + '?id=' + encodeURIComponent(id));
+        const data = await res.json();
+        if (!data.ok) {
+          if (data.error === 'PENDING_REVIEW') {
+            showStatus('Your verification screenshot for IEEE ID <strong>' + esc(id) + '</strong> is currently under review. Check back once an officer approves it.', false);
+          } else if (data.error === 'REJECTED') {
+            showStatus('Verification for IEEE ID <strong>' + esc(id) + '</strong> was not approved. Please contact an IEEE SIGHT ASU officer if this is a mistake.', true);
+          } else if (data.error === 'NOT_FOUND') {
+            showStatus('IEEE ID <strong>' + esc(id) + '</strong> is not verified yet. Upload a screenshot of your IEEE SIGHT membership below to request access.', false);
+            $('verifyForm').dataset.id = id;
+            $('verifyForm').style.display = 'block';
+          } else {
+            showStatus('Could not load profile (' + esc(data.error) + ').', true);
+          }
+          return;
+        }
+        currentMember = data.member;
+        badgeCatalog = data.catalog || [];
+        avatar = currentMember.avatar ? { ...DEFAULT_AVATAR, ...currentMember.avatar } : { ...DEFAULT_AVATAR };
+        renderProfile();
+      } catch (err) {
+        showStatus('Connection error while checking your IEEE ID. Please try again.', true);
+      } finally {
+        $('lookupBtn').disabled = false;
+        $('lookupBtn').textContent = 'Load Profile';
+      }
+    }
+
+    $('lookupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = $('ieeeIdInput').value.trim();
+      if (id) loadMember(id);
+    });
+
+    $('claimForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const code = $('claimCodeInput').value.trim();
+      if (!code || !currentMember) return;
+      $('claimBtn').disabled = true;
+      $('claimMsg').className = 'claim-msg';
+      $('claimMsg').textContent = 'Checking code...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'claim_badge', ieee_id: currentMember.ieee_id, code })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          $('claimMsg').className = 'claim-msg err';
+          $('claimMsg').textContent = data.error === 'ALREADY_CLAIMED'
+            ? 'You already unlocked "' + data.title + '".'
+            : 'Invalid or expired workshop code.';
+          return;
+        }
+        currentMember.badges.push(data.badge_id);
+        $('claimCodeInput').value = '';
+        $('claimMsg').className = 'claim-msg ok';
+        $('claimMsg').textContent = 'Unlocked "' + data.title + '"!';
+        renderProfile();
+      } catch (err) {
+        $('claimMsg').className = 'claim-msg err';
+        $('claimMsg').textContent = 'Could not claim badge right now. Please try again.';
+      } finally {
+        $('claimBtn').disabled = false;
+      }
+    });
+
+    $('verifyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const file = $('vFile').files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        showStatus('Screenshot is larger than 4 MB. Please crop or compress it first.', true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        $('vSubmitBtn').disabled = true;
+        $('vSubmitBtn').textContent = 'Uploading...';
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'verify',
+              ieee_id: $('verifyForm').dataset.id,
+              name: $('vName').value.trim(),
+              major: $('vMajor').value.trim(),
+              image: reader.result
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Upload failed');
+          $('verifyForm').style.display = 'none';
+          $('verifyForm').reset();
+          showStatus('Screenshot submitted! Once an IEEE SIGHT officer approves it, enter your IEEE ID again to unlock your profile.', false);
+        } catch (err) {
+          showStatus('Upload failed (' + esc(err.message) + '). Please try again.', true);
+        } finally {
+          $('vSubmitBtn').disabled = false;
+          $('vSubmitBtn').textContent = 'Submit for Review';
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('btnOpenEditor').addEventListener('click', () => {
+      $('saveMsg').textContent = '';
+      $('profileView').classList.remove('on');
+      $('editorView').classList.add('on');
+      renderAvatarControls();
+      drawAvatar($('editAvatarCanvas'), avatar);
+    });
+
+    $('btnCancelEdit').addEventListener('click', () => {
+      avatar = currentMember.avatar ? { ...DEFAULT_AVATAR, ...currentMember.avatar } : { ...DEFAULT_AVATAR };
+      renderProfile();
+    });
+
+    $('btnRandomize').addEventListener('click', randomizeAvatar);
+
+    $('btnSaveAvatar').addEventListener('click', async () => {
+      $('btnSaveAvatar').disabled = true;
+      $('saveMsg').textContent = 'Saving to your SIGHT profile...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'save_avatar', ieee_id: currentMember.ieee_id, avatar })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Save failed');
+        currentMember.avatar = { ...avatar };
+        renderProfile();
+      } catch (err) {
+        $('saveMsg').textContent = 'Could not save right now. Please try again.';
+      } finally {
+        $('btnSaveAvatar').disabled = false;
+      }
+    });
+
+    $('btnDownloadCard').addEventListener('click', async () => {
+      if (typeof html2canvas === 'undefined') return;
+      const canvas = await html2canvas($('sight-card'), { scale: 2, backgroundColor: null });
+      const a = document.createElement('a');
+      const safe = (currentMember.name || 'member').replace(/[^a-zA-Z0-9_-]+/g, '-');
+      a.download = 'IEEE-SIGHT-ASU-' + safe + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+  })();
+  </script>
+</body>
+</html>

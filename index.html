@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IEEE SIGHT — Applied Science Private University</title>
+  <meta name="description" content="IEEE SIGHT at Applied Science Private University connects students with humanitarian technology projects, workshops, and community service." />
+  <meta property="og:title" content="IEEE SIGHT — Applied Science Private University" />
+  <meta property="og:description" content="IEEE SIGHT at Applied Science Private University connects students with humanitarian technology projects, workshops, and community service." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/team-photo.jpeg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23042149'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23199AD6'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23F48120'/%3E%3Ccircle cx='33' cy='42' r='12' fill='%23E61E4D'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -41,6 +47,7 @@
           <a href="./news.html">News &amp; Events</a>
           <a href="./partnership.html">Partnerships</a>
           <a href="./team.html">Team</a>
+          <a href="./profile.html">Member Profile</a>
         </nav>
 
         <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
@@ -63,41 +70,38 @@
 
         <div class="hero-content">
           <h1 class="hero-title">
-            Technology With Purpose. <span>Impact Close to Home.</span>
+            We’re IEEE SIGHT at ASU: <span>students building technology for our community</span>
           </h1>
           <p class="hero-description">
-            As a humanitarian technology society under the IEEE ASU Student Branch, we unite students across IT, engineering, and science to design sustainable solutions, host hands-on workshops, and serve local communities in Jordan.
+            IEEE SIGHT is the Special Interest Group on Humanitarian Technology. We are an ASU student group, part of the IEEE ASU Student Branch, and we run workshops, campus events and projects that put technology to use for local needs in Jordan. Students from any major are welcome.
           </p>
           <div class="hero-cta-group">
-            <a href="./join.html" class="btn-primary">Become a Member</a>
-            <a href="./news.html" class="btn-secondary">Latest News &amp; Recaps</a>
+            <a href="./join.html" class="btn-primary">Join SIGHT</a>
+            <a href="./news.html" class="btn-secondary">See our latest news</a>
           </div>
         </div>
       </section>
 
       <section class="section" id="mission">
         <div class="section-header">
-          <h2>What We Do at ASU</h2>
-          <p>Connecting student innovation with real community needs through IEEE SIGHT.</p>
+          <h2>What we do</h2>
+          <p>A few ways to get involved at Applied Science Private University.</p>
         </div>
 
         <div class="pillars-grid">
           <article class="pillar-card">
-            <div class="pillar-accent" style="background: var(--sight-blue);"></div>
-            <h3>Humanitarian Innovation</h3>
-            <p>Framing local challenges in accessibility, education, and sustainability into practical, student-built tech prototypes.</p>
+            <h3>Projects</h3>
+            <p>Small student teams work on technology for local needs, such as accessibility, education and sustainability.</p>
           </article>
 
           <article class="pillar-card">
-            <div class="pillar-accent" style="background: var(--sight-orange);"></div>
-            <h3>Workshops &amp; Campus Outreach</h3>
-            <p>Hosting interactive booths at the Faculty of IT and technical sessions with industry practitioners to build real-world skills.</p>
+            <h3>Workshops and events</h3>
+            <p>Technical sessions with guest speakers, and booths at the Faculty of IT where you can meet the team.</p>
           </article>
 
           <article class="pillar-card">
-            <div class="pillar-accent" style="background: var(--sight-crimson);"></div>
-            <h3>Community &amp; Global Network</h3>
-            <p>Operating within the IEEE ASU Student Branch to connect students with local NGOs, open-source communities, and global IEEE SIGHT grants.</p>
+            <h3>IEEE network</h3>
+            <p>We are part of the IEEE ASU Student Branch, which links us to local organizations, open-source communities and IEEE SIGHT programs.</p>
           </article>
         </div>
       </section>
@@ -105,8 +109,8 @@
       <section class="section" id="highlights">
         <div class="section-header-row">
           <div class="section-header">
-            <h2>On Campus &amp; In Action</h2>
-            <p>From our IEEE Day soft opening to Faculty of IT booths and technical workshops.</p>
+            <h2>Recent activity</h2>
+            <p>Photos and clips from what we have done so far.</p>
           </div>
           <div class="carousel-controls">
             <button type="button" class="carousel-btn" id="carousel-prev" aria-label="Previous slide">←</button>
@@ -114,72 +118,89 @@
           </div>
         </div>
 
-        <div class="collage-carousel" id="collage-carousel">
+                <div class="collage-carousel" id="collage-carousel">
+           <!-- Slide 1: Open Source for Social Impact Workshop -->
           <div class="collage-slide active">
-            <div class="collage-grid">
+            <div class="collage-grid workshop-grid">
+              <div class="collage-video-slot">
+                <video autoplay muted loop playsinline preload="metadata" poster="./assets/workshop-photo.jpeg" aria-label="Open Source for Social Impact Workshop video clip">
+                  <source src="./assets/workshop-video.mp4" type="video/mp4" />
+                </video>
+              </div>
               <div class="collage-main">
-                <img src="./assets/workshop-poster.png" alt="Open Source for Social Impact Workshop Poster" />
+                <img class="crop-bottom" src="./assets/workshop-photo.jpeg" alt="Open Source for Social Impact Workshop at Faculty of IT, ASU" />
               </div>
               <div class="collage-side">
-                <img src="./assets/speaker-mo-mansour.png" alt="Speaker Mo Mansour from Jordan Open Source Association" />
+                <div class="workshop-photo-frame">
+                  <img class="crop-top" src="./assets/workshop-speaker.jpeg" alt="Speaker Mo Mansour receiving appreciation certificate at Open Source Workshop" />
+                </div>
                 <div class="collage-stat-card">
-                  <span class="tag blue">Technical Workshop</span>
+                  <span class="tag blue">Workshop</span>
                   <h4>FINC Hall • Faculty of IT</h4>
-                  <p>Featuring Mo Mansour (Product Engineer at JOSA) on Human-Centered Tech, Open Source &amp; AI for Good.</p>
+                  <p>Mo Mansour, a Product Engineer at JOSA, talked to students about human-centered technology, open source and AI for good.</p>
                 </div>
               </div>
             </div>
             <div class="collage-caption">
               <div>
                 <span class="caption-date">November 24 • Applied Science Private University</span>
-                <h3>Workshop: Open Source for Social Impact</h3>
+                <h3>Open Source for Social Impact workshop</h3>
               </div>
-              <a href="./news.html" class="btn-secondary">Read Recap →</a>
+              <a href="./news.html" class="btn-secondary">Read the recap →</a>
             </div>
           </div>
 
+          <!-- Slide 2: Faculty of IT Booth Booths -->
           <div class="collage-slide">
-            <div class="collage-grid">
-              <div class="collage-main">
-                <img src="./assets/it-booth-crowd.jpeg" alt="Students visiting IEEE SIGHT interactive booth at Faculty of IT" />
+            <div class="collage-grid booth-grid">
+              <div class="collage-video-slot">
+                <video autoplay muted loop playsinline preload="metadata" poster="./assets/it-booth-group-photo.jpeg" aria-label="Students visiting IEEE SIGHT interactive booth at Faculty of IT">
+                  <source src="./assets/it-booth.mp4" type="video/mp4" />
+                </video>
               </div>
               <div class="collage-side">
-                <img src="./assets/team-group.jpeg" alt="IEEE SIGHT ASU Founding Team Group Photo" />
+                <div class="booth-photo-frame">
+                  <img src="./assets/it-booth-group-photo.jpeg" alt="IEEE SIGHT ASU Founding Team Group Photo at Faculty of IT Booth" />
+                </div>
                 <div class="collage-stat-card">
-                  <span class="tag orange">Campus Outreach</span>
-                  <h4>Faculty of IT Activation</h4>
-                  <p>Live laptop demos, custom tech stickers, student Q&amp;A, and community sign-ups across the IT lobby.</p>
+                  <span class="tag orange">Campus event</span>
+                  <h4>Faculty of IT booths</h4>
+                  <p>Students could try laptop demos, pick up stickers, ask questions and sign up on the spot.</p>
                 </div>
               </div>
             </div>
             <div class="collage-caption">
               <div>
-                <span class="caption-date">Outreach Campaign • Faculty of Information Technology</span>
-                <h3>Interactive Booths &amp; Student Recruitment</h3>
+                <span class="caption-date">Faculty of Information Technology</span>
+                <h3>Booths at the Faculty of IT</h3>
               </div>
-              <a href="./join.html" class="btn-secondary">Join the Team →</a>
+              <a href="./join.html" class="btn-secondary">Join SIGHT →</a>
             </div>
           </div>
 
+                    <!-- Slide 3: IEEE Day Soft Opening -->
           <div class="collage-slide">
             <div class="collage-grid">
               <div class="collage-main">
-                <img src="./assets/ieee-day-booth.jpeg" alt="IEEE Day Soft Opening Booth at ASU" />
+                <img class="ieeeday-main-crop" src="./assets/ieeeday-booth-it.jpeg" alt="IEEE SIGHT ASU Booth at the Faculty of IT during IEEE Day" />
               </div>
               <div class="collage-side">
-                <div class="collage-stat-card full">
-                  <span class="tag crimson">Chapter Milestone</span>
-                  <h4>IEEE Day Soft Opening</h4>
-                  <p>We introduced IEEE SIGHT to the ASU campus during IEEE Day—sharing our vision for humanitarian engineering under the IEEE ASU Student Branch and welcoming our first wave of student contributors.</p>
+                <div class="ieeeday-photo-frame">
+                  <img src="./assets/ieeeday-booth.jpeg" alt="IEEE Day Soft Opening Booth at ASU" />
+                </div>
+                <div class="collage-stat-card">
+                  <span class="tag crimson">Launch</span>
+                  <h4>IEEE Day soft opening</h4>
+                  <p>We introduced IEEE SIGHT to the ASU campus during IEEE Day, as part of the IEEE ASU Student Branch.</p>
                 </div>
               </div>
             </div>
             <div class="collage-caption">
               <div>
                 <span class="caption-date">Soft Opening • IEEE ASU Student Branch</span>
-                <h3>Launching IEEE SIGHT at ASU</h3>
+                <h3>Introducing IEEE SIGHT at ASU</h3>
               </div>
-              <a href="./news.html" class="btn-secondary">See All Milestones →</a>
+              <a href="./news.html" class="btn-secondary">All news →</a>
             </div>
           </div>
         </div>
@@ -190,29 +211,37 @@
       <section class="section" id="partnerships">
         <div class="partner-box">
           <div class="partner-info">
-            <div class="hero-eyebrow">
-              <span class="hero-eyebrow-dot"></span>
-              Collaborations &amp; Partnerships
-            </div>
-            <h2>Building Impact Together</h2>
-            <p>
-              We work alongside academic departments, open-source communities, and local organizations to turn student engineering energy into real community programs.
-            </p>
+            <h2>Partners</h2>
+            <p>We work with the Faculty of IT and the IEEE ASU Student Branch, and have hosted guest speakers from outside the university.</p>
             <div class="partner-badges">
               <span class="partner-pill">IEEE ASU Student Branch</span>
               <span class="partner-pill">Faculty of Information Technology — ASU</span>
-              <span class="partner-pill">Guest Mentorship: Jordan Open Source Association (JOSA)</span>
+              <span class="partner-pill">Jordan Open Source Association (JOSA), guest speaker</span>
             </div>
           </div>
 
           <div class="partner-cta-card">
-            <h3>Partner With IEEE SIGHT ASU</h3>
-            <p>Are you an NGO, school, or tech community with a social challenge or workshop idea? Let's collaborate with ASU student teams.</p>
-            <a href="./partnership.html" class="btn-primary">Propose a Collaboration</a>
+            <h3>Work with us</h3>
+            <p>If your NGO, school or community group has a project or workshop idea, get in touch.</p>
+            <a href="./partnership.html" class="btn-primary">Get in touch</a>
           </div>
         </div>
       </section>
     </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p class="footer-brand">IEEE SIGHT ASU — Applied Science Private University</p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="./index.html">Home</a>
+          <a href="./news.html">News &amp; Events</a>
+          <a href="./partnership.html">Partnerships</a>
+          <a href="./team.html">Team</a>
+          <a href="./profile.html">Member Profile</a>
+          <a href="./join.html">Join SIGHT</a>
+          <a href="https://ieeeasu.org" target="_blank" rel="noopener noreferrer">IEEE ASU Student Branch</a>
+        </nav>
+      </div>
+    </footer>
   </div>
 
 </body>

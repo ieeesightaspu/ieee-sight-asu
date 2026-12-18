@@ -54,12 +54,14 @@ if (slides.length && dotsContainer) {
   const dots = dotsContainer.querySelectorAll('.carousel-dot');
 
   function goToSlide(index) {
-    slides[currentSlide].classList.remove('active');
-    dots[currentSlide].classList.remove('active');
-    currentSlide = (index + slides.length) % slides.length;
-    slides[currentSlide].classList.add('active');
-    dots[currentSlide].classList.add('active');
-  }
+  slides[currentSlide].querySelector('video')?.pause();
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  currentSlide = (index + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+  slides[currentSlide].querySelector('video')?.play().catch(() => {});
+}
 
   prevBtn?.addEventListener('click', () => goToSlide(currentSlide - 1));
   nextBtn?.addEventListener('click', () => goToSlide(currentSlide + 1));
@@ -112,42 +114,100 @@ if (newsGrid) {
   });
 }
 
-document.querySelectorAll('form[data-google-form-url]').forEach((form) => {
+const teamGrid = document.getElementById('team-grid');
+
+if (teamGrid) {
+  fetch('./team.json')
+    .then((res) => {
+      if (!res.ok) throw new Error('Unable to load team data.');
+      return res.json();
+    })
+    .then((members) => {
+      teamGrid.innerHTML = members.map((member) => {
+        const initials = member.name
+          .trim()
+          .split(/\s+/)
+          .map((part) => part[0])
+          .slice(0, 2)
+          .join('')
+          .toUpperCase();
+        const photo = member.photo
+          ? `<img src="${member.photo}" alt="${member.name}" loading="lazy" />`
+          : `<div class="team-initials" aria-hidden="true">${initials}</div>`;
+                const linkedin = member.linkedin
+          ? `<a class="team-link" href="${member.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`
+          : '';
+
+        return `
+          <article class="team-card">
+            <div class="team-photo">${photo}</div>
+            <div class="team-card-content">
+              <h3>${member.name}</h3>
+              <p>${member.role}</p>
+              ${linkedin}
+            </div>
+          </article>
+        `;
+      }).join('');
+    })
+    .catch(() => {
+      teamGrid.innerHTML = '<p class="team-load-error">Unable to load team information right now.</p>';
+    });
+}
+
+const SIGHT_API_URL = 'https://script.google.com/macros/s/AKfycbxWTS1GkfONfyOWGbgaSma-ooLpbmqmtGIFYvvP1BBiJggd3uXEv4yYVCbFbm9Mf1eR/exec';
+
+function wireSightForm(formId, buildPayload) {
+  const form = document.getElementById(formId);
+  if (!form) return;
   const submitBtn = form.querySelector('button[type="submit"]');
   const formStatus = form.querySelector('.form-status');
   if (!submitBtn || !formStatus) return;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const googleFormUrl = form.dataset.googleFormUrl;
-    if (!googleFormUrl || googleFormUrl.includes('YOUR_')) {
-      formStatus.className = 'form-status error';
-      formStatus.textContent = 'This form is not connected yet. Add its Google Forms response URL and field entry IDs before submitting.';
-      return;
-    }
-
     submitBtn.disabled = true;
-    const originalButtonText = submitBtn.textContent;
+    const originalText = submitBtn.textContent;
     submitBtn.textContent = 'Submitting...';
+    formStatus.className = 'form-status';
     formStatus.textContent = '';
 
-    const formData = new FormData(form);
-
     try {
-      await fetch(googleFormUrl, {
+      const res = await fetch(SIGHT_API_URL, {
         method: 'POST',
-        mode: 'no-cors',
-        body: formData
+        body: JSON.stringify(buildPayload(form))
       });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Submission failed');
       form.reset();
       formStatus.className = 'form-status success';
       formStatus.textContent = form.dataset.successMessage || 'Your response has been sent.';
     } catch (err) {
       formStatus.className = 'form-status error';
-      formStatus.textContent = 'Connection issue while submitting. Please check your internet and try again.';
+      formStatus.textContent = 'Connection issue while submitting. Please try again.';
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = originalButtonText;
+      submitBtn.textContent = originalText;
     }
   });
-});
+}
+
+wireSightForm('sight-join-form', () => ({
+  action: 'join',
+  fullName: document.getElementById('fullName')?.value.trim(),
+  studentId: document.getElementById('studentId')?.value.trim(),
+  phone: document.getElementById('phone')?.value.trim(),
+  major: document.getElementById('major')?.value.trim(),
+  year: document.getElementById('year')?.value.trim(),
+  motivation: document.getElementById('motivation')?.value.trim()
+}));
+
+wireSightForm('sight-partnership-form', () => ({
+  action: 'partnership',
+  organization: document.getElementById('partner-organization')?.value.trim(),
+  contact: document.getElementById('partner-contact')?.value.trim(),
+  email: document.getElementById('partner-email')?.value.trim(),
+  type: document.getElementById('partner-type')?.value.trim(),
+  idea: document.getElementById('partner-idea')?.value.trim(),
+  details: document.getElementById('partner-details')?.value.trim()
+}));

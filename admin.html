@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Officer Dashboard — IEEE SIGHT ASU</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23042149'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23199AD6'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23F48120'/%3E%3Ccircle cx='33' cy='42' r='12' fill='%23E61E4D'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+  <style>
+    .auth-box {
+      max-width: 440px;
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .auth-box h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .auth-box p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .auth-box label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .auth-row {
+      display: flex;
+      gap: 10px;
+    }
+    .auth-row input {
+      flex: 1;
+      background: var(--navy-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      outline: none;
+    }
+    .auth-row input:focus { border-color: var(--sight-blue); }
+
+    .dash-wrap { display: none; }
+    .dash-wrap.on { display: block; }
+
+    .dash-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stat-pill {
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px 18px;
+      min-width: 140px;
+    }
+    .stat-pill span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .stat-pill strong {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 22px;
+      color: var(--white);
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .dash-card {
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .dash-card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 17px;
+      margin-bottom: 14px;
+    }
+
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pending-item {
+      background: var(--navy-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pending-info strong {
+      display: block;
+      font-size: 15px;
+    }
+    .pending-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .pending-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-approve {
+      background: #147a4c;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reject {
+      background: rgba(230, 30, 77, 0.16);
+      color: #ff7597;
+      border: 1px solid rgba(230, 30, 77, 0.45);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-link {
+      color: #6bc6f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      margin-right: 4px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .msg-line {
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+      color: var(--text-muted);
+    }
+    .msg-line.ok { color: #6be89e; }
+    .msg-line.err { color: #ff7597; }
+
+    @media (max-width: 920px) {
+      .dash-grid, .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="subpage">
+
+  <div id="main-site">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="./index.html" class="nav-brand">
+          <div class="nav-brand-badge"><span class="blue">IEEE</span> SIGHT</div>
+          <div class="nav-brand-divider"></div>
+          <span class="nav-brand-branch">Officer Dashboard</span>
+        </a>
+
+        <nav class="nav-links" id="primary-navigation">
+          <a href="./index.html">Home</a>
+          <a href="./profile.html">Member Profile</a>
+        </nav>
+
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="section">
+        <div class="section-header">
+          <h2>Officer Dashboard</h2>
+          <p>Approve member verifications, create new workshop badges, and award badges in bulk.</p>
+        </div>
+
+        <!-- PASSCODE GATE -->
+        <form class="auth-box" id="authForm">
+          <h3>Officer Sign In</h3>
+          <p>Enter the IEEE SIGHT officer passcode to unlock management tools.</p>
+          <label for="passcodeInput">Officer passcode</label>
+          <div class="auth-row">
+            <input type="password" id="passcodeInput" required />
+            <button type="submit" class="btn-primary" id="authBtn">Unlock</button>
+          </div>
+          <div class="msg-line" id="authMsg"></div>
+        </form>
+
+        <!-- DASHBOARD -->
+        <div class="dash-wrap" id="dashWrap">
+          <div class="dash-top">
+            <div class="stats-row">
+              <div class="stat-pill"><span>Pending Review</span><strong id="statPending">0</strong></div>
+              <div class="stat-pill"><span>Approved Members</span><strong id="statApproved">0</strong></div>
+              <div class="stat-pill"><span>Total Badges</span><strong id="statBadges">0</strong></div>
+            </div>
+            <button type="button" class="btn-secondary" id="btnRefresh">Refresh Data</button>
+          </div>
+
+          <div class="dash-grid">
+            <!-- LEFT: PENDING QUEUE + BULK AWARD -->
+            <div>
+              <div class="dash-card">
+                <h3>Pending Verifications</h3>
+                <div class="pending-list" id="pendingList"></div>
+              </div>
+
+              <div class="dash-card">
+                <h3>Bulk Award Badge</h3>
+                <form id="awardForm">
+                  <div class="form-group">
+                    <label for="awardBadgeSelect">Select Badge</label>
+                    <select id="awardBadgeSelect" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="awardIdsInput">IEEE Member IDs (comma, space, or line separated)</label>
+                    <textarea id="awardIdsInput" rows="4" required></textarea>
+                  </div>
+                  <button type="submit" class="btn-primary" id="awardBtn">Award Badge</button>
+                  <div class="msg-line" id="awardMsg"></div>
+                </form>
+              </div>
+            </div>
+
+            <!-- RIGHT: CREATE NEW BADGE -->
+            <div>
+              <div class="dash-card">
+                <h3>Create New Badge</h3>
+                <form id="createBadgeForm">
+                  <div class="form-group">
+                    <label for="bTitle">Badge Title</label>
+                    <input type="text" id="bTitle" required />
+                  </div>
+                  <div class="field-row">
+                    <div class="form-group">
+                      <label for="bId">Badge ID (no spaces)</label>
+                      <input type="text" id="bId" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="bDate">Event Date</label>
+                      <input type="text" id="bDate" required />
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <div class="form-group">
+                      <label for="bAccent">SIGHT Color</label>
+                      <select id="bAccent">
+                        <option value="#199AD6">SIGHT Blue (#199AD6)</option>
+                        <option value="#F48120">SIGHT Orange (#F48120)</option>
+                        <option value="#E61E4D">SIGHT Crimson (#E61E4D)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="bIcon">Icon</label>
+                      <select id="bIcon">
+                        <option value="star">Star</option>
+                        <option value="code">Code</option>
+                        <option value="rocket">Rocket</option>
+                        <option value="booth">Booth</option>
+                        <option value="globe">Globe</option>
+                        <option value="trophy">Trophy</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="bCode">Workshop Claim Code (optional)</label>
+                    <input type="text" id="bCode" />
+                  </div>
+                  <div class="form-group">
+                    <label for="bDesc">Short Description</label>
+                    <input type="text" id="bDesc" required />
+                  </div>
+                  <button type="submit" class="btn-primary" id="createBadgeBtn">Add Badge to Catalog</button>
+                  <div class="msg-line" id="createBadgeMsg"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxWTS1GkfONfyOWGbgaSma-ooLpbmqmtGIFYvvP1BBiJggd3uXEv4yYVCbFbm9Mf1eR/exec';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = u => /^https:\/\/drive\.google\.com\//.test(String(u)) ? esc(u) : '';
+    let passcode = '';
+
+    async function postApi(body) {
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+      return res.json();
+    }
+
+    async function loadDashboard() {
+      const data = await postApi({ action: 'admin_list', passcode });
+      if (!data.ok) return data;
+
+      $('statPending').textContent = data.pending.length;
+      $('statApproved').textContent = data.approvedCount;
+      $('statBadges').textContent = data.badges.length;
+
+      const list = $('pendingList');
+      list.innerHTML = '';
+      if (!data.pending.length) {
+        list.innerHTML = '<p style="font-size:13.5px;color:var(--text-muted);">No pending verification requests.</p>';
+      } else {
+        data.pending.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'pending-item';
+          row.innerHTML = `
+            <div class="pending-info">
+              <strong>${esc(item.name)}</strong>
+              <div class="pending-meta">ID: ${esc(item.ieee_id)} • ${esc(item.major)}</div>
+            </div>
+            <div class="pending-actions">
+              ${safeUrl(item.evidence_url) ? '<a class="btn-link" href="' + safeUrl(item.evidence_url) + '" target="_blank" rel="noopener">View Proof</a>' : ''}
+              <button type="button" class="btn-approve" data-id="${esc(item.ieee_id)}" data-st="Approved">Approve</button>
+              <button type="button" class="btn-reject" data-id="${esc(item.ieee_id)}" data-st="Rejected">Reject</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.onclick = async () => {
+            btn.disabled = true;
+            btn.textContent = '...';
+            const res = await postApi({
+              action: 'admin_status',
+              passcode,
+              ieee_id: btn.dataset.id,
+              status: btn.dataset.st
+            });
+            if (res.ok) loadDashboard();
+          };
+        });
+      }
+
+      const sel = $('awardBadgeSelect');
+      sel.innerHTML = '';
+      data.badges.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.badge_id;
+        opt.textContent = b.title + ' (' + b.badge_id + ')';
+        sel.appendChild(opt);
+      });
+
+      return data;
+    }
+
+    $('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      passcode = $('passcodeInput').value.trim();
+      $('authBtn').disabled = true;
+      $('authMsg').className = 'msg-line';
+      $('authMsg').textContent = 'Checking passcode...';
+      try {
+        const data = await loadDashboard();
+        if (!data.ok) {
+          $('authMsg').className = 'msg-line err';
+          $('authMsg').textContent = data.error === 'UNAUTHORIZED' ? 'Incorrect passcode.' : 'Error: ' + data.error;
+          return;
+        }
+        $('authForm').style.display = 'none';
+        $('dashWrap').classList.add('on');
+      } catch (err) {
+        $('authMsg').className = 'msg-line err';
+        $('authMsg').textContent = 'Connection error. Check your API_URL.';
+      } finally {
+        $('authBtn').disabled = false;
+      }
+    });
+
+    $('btnRefresh').addEventListener('click', loadDashboard);
+
+    $('awardForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('awardBtn').disabled = true;
+      $('awardMsg').className = 'msg-line';
+      $('awardMsg').textContent = 'Awarding badge...';
+      try {
+        const res = await postApi({
+          action: 'admin_award_badge',
+          passcode,
+          badge_id: $('awardBadgeSelect').value,
+          ieee_ids: $('awardIdsInput').value
+        });
+        if (!res.ok) throw new Error(res.error);
+        $('awardIdsInput').value = '';
+        $('awardMsg').className = 'msg-line ok';
+        $('awardMsg').textContent = 'Awarded to ' + res.updated + ' member(s).';
+      } catch (err) {
+        $('awardMsg').className = 'msg-line err';
+        $('awardMsg').textContent = 'Failed: ' + err.message;
+      } finally {
+        $('awardBtn').disabled = false;
+      }
+    });
+
+    $('createBadgeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('createBadgeBtn').disabled = true;
+      $('createBadgeMsg').className = 'msg-line';
+      $('createBadgeMsg').textContent = 'Adding badge...';
+      try {
+        const res = await postApi({
+          action: 'admin_create_badge',
+          passcode,
+          badge_id: $('bId').value.trim(),
+          title: $('bTitle').value.trim(),
+          date: $('bDate').value.trim(),
+          accent: $('bAccent').value,
+          icon: $('bIcon').value,
+          claim_code: $('bCode').value.trim(),
+          description: $('bDesc').value.trim()
+        });
+        if (!res.ok) throw new Error(res.error);
+        $('createBadgeForm').reset();
+        $('createBadgeMsg').className = 'msg-line ok';
+        $('createBadgeMsg').textContent = 'Badge "' + res.badge_id + '" added!';
+        loadDashboard();
+      } catch (err) {
+        $('createBadgeMsg').className = 'msg-line err';
+        $('createBadgeMsg').textContent = 'Failed: ' + err.message;
+      } finally {
+        $('createBadgeBtn').disabled = false;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
