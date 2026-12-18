@@ -1355,6 +1355,9 @@ body.subpage #main-site {
 }
 
 .team-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
   margin-top: 4px;
   color: var(--text-muted);
@@ -1489,6 +1492,17 @@ body.subpage #main-site {
 
 .footer-nav a:hover {
   color: var(--sight-blue);
+}
+
+.footer-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-instagram svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .footer-nav a:focus-visible {

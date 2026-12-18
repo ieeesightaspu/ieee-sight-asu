@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Officer Dashboard — IEEE SIGHT ASU</title>
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23042149'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23199AD6'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23F48120'/%3E%3Ccircle cx='33' cy='42' r='12' fill='%23E61E4D'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/jpeg" href="./assets/favicon.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -68,6 +68,11 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+    }
+    .dash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .stat-pill {
       background: var(--navy-mid);
@@ -173,6 +178,32 @@
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
+    .member-picker-results {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .member-picker-option {
+      padding: 8px 10px;
+      background: var(--navy-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .member-picker-option:hover,
+    .member-picker-option:focus-visible {
+      border-color: var(--sight-blue);
+      color: var(--white);
+    }
+    .member-picker-hint {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
     .msg-line {
       font-size: 13px;
       margin-top: 10px;
@@ -238,7 +269,9 @@
               <div class="stat-pill"><span>Approved Members</span><strong id="statApproved">0</strong></div>
               <div class="stat-pill"><span>Total Badges</span><strong id="statBadges">0</strong></div>
             </div>
-            <button type="button" class="btn-secondary" id="btnRefresh">Refresh Data</button>
+            <div class="dash-actions">
+              <button type="button" class="btn-secondary" id="btnRefresh">Refresh Data</button>
+            </div>
           </div>
 
           <div class="dash-grid">
@@ -255,6 +288,12 @@
                   <div class="form-group">
                     <label for="awardBadgeSelect">Select Badge</label>
                     <select id="awardBadgeSelect" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="approvedMemberSearch">Find an approved member</label>
+                    <input type="search" id="approvedMemberSearch" autocomplete="off" aria-controls="approvedMemberResults" />
+                    <div class="member-picker-results" id="approvedMemberResults" role="listbox" aria-label="Approved members"></div>
+                    <p class="member-picker-hint" id="approvedMemberHint">Search by name or IEEE ID, or paste IDs directly below.</p>
                   </div>
                   <div class="form-group">
                     <label for="awardIdsInput">IEEE Member IDs (comma, space, or line separated)</label>
@@ -332,16 +371,72 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const safeUrl = u => /^https:\/\/drive\.google\.com\//.test(String(u)) ? esc(u) : '';
     let passcode = '';
+    let approvedMembers = [];
+    let hasApprovedMembers = false;
 
     async function postApi(body) {
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
       return res.json();
     }
 
+    function renderApprovedMemberMatches() {
+      const results = $('approvedMemberResults');
+      results.replaceChildren();
+      const query = $('approvedMemberSearch').value.trim().toLowerCase();
+      if (!query) return;
+      if (!hasApprovedMembers) {
+        $('approvedMemberHint').textContent = 'Approved member picker is unavailable. You can still paste IDs below.';
+        return;
+      }
+
+      const matches = approvedMembers.filter(member => {
+        const name = String(member.name || '').toLowerCase();
+        const id = String(member.ieee_id || '').toLowerCase();
+        return name.includes(query) || id.includes(query);
+      }).slice(0, 8);
+
+      if (!matches.length) {
+        $('approvedMemberHint').textContent = 'No approved member matches that search.';
+        return;
+      }
+
+      $('approvedMemberHint').textContent = 'Select a member to append their ID to the bulk list.';
+      matches.forEach(member => {
+        const id = String(member.ieee_id || '').trim();
+        const name = String(member.name || '').trim();
+        if (!id) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'member-picker-option';
+        button.textContent = `${name || 'Member'} — ${id}`;
+        button.addEventListener('click', () => {
+          const textarea = $('awardIdsInput');
+          const existingIds = textarea.value.split(/[\s,]+/).filter(Boolean);
+          if (existingIds.some(existing => existing.toLowerCase() === id.toLowerCase())) {
+            $('approvedMemberHint').textContent = `IEEE ID ${id} is already in the list.`;
+          } else {
+            textarea.value = textarea.value.trimEnd()
+              ? `${textarea.value.trimEnd()}\n${id}`
+              : id;
+            $('approvedMemberHint').textContent = `Added IEEE ID ${id} to the bulk list.`;
+          }
+          $('approvedMemberSearch').value = '';
+          results.replaceChildren();
+        });
+        results.appendChild(button);
+      });
+    }
+
     async function loadDashboard() {
       const data = await postApi({ action: 'admin_list', passcode });
       if (!data.ok) return data;
 
+      hasApprovedMembers = Array.isArray(data.approvedMembers);
+      approvedMembers = hasApprovedMembers ? data.approvedMembers : [];
+      $('approvedMemberHint').textContent = hasApprovedMembers
+        ? 'Search by name or IEEE ID, or paste IDs directly below.'
+        : 'Approved member picker is unavailable. You can still paste IDs below.';
+      renderApprovedMemberMatches();
       $('statPending').textContent = data.pending.length;
       $('statApproved').textContent = data.approvedCount;
       $('statBadges').textContent = data.badges.length;
@@ -419,6 +514,7 @@
     });
 
     $('btnRefresh').addEventListener('click', loadDashboard);
+    $('approvedMemberSearch').addEventListener('input', renderApprovedMemberMatches);
 
     $('awardForm').addEventListener('submit', async e => {
       e.preventDefault();

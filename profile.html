@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Member Profile &amp; Badges — IEEE SIGHT ASU</title>
   <meta name="description" content="View IEEE SIGHT member badges, verify membership, customize your profile character, and manage your membership card." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23042149'/%3E%3Ccircle cx='24' cy='24' r='12' fill='%23199AD6'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23F48120'/%3E%3Ccircle cx='33' cy='42' r='12' fill='%23E61E4D'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/jpeg" href="./assets/favicon.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -474,6 +474,8 @@
               <div class="card-actions">
                 <button type="button" class="btn-primary" id="btnOpenEditor">Edit Character</button>
                 <button type="button" class="btn-secondary" id="btnDownloadCard">Download Card (PNG)</button>
+                <button type="button" class="btn-secondary" id="btnCopyId">Copy ID</button>
+                <button type="button" class="btn-secondary" id="btnSwitchId">Reset / Switch ID</button>
               </div>
             </div>
 
@@ -526,6 +528,14 @@
           <a href="./profile.html">Member Profile</a>
           <a href="./join.html">Join SIGHT</a>
           <a href="https://ieeeasu.org" target="_blank" rel="noopener noreferrer">IEEE ASU Student Branch</a>
+          <a class="footer-instagram" href="https://www.instagram.com/ieee.sight.asu/" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="3.25" />
+              <circle cx="8" cy="8" r="2.6" />
+              <circle cx="11.65" cy="4.45" r="0.65" />
+            </svg>
+            <span>Instagram</span>
+          </a>
         </nav>
       </div>
     </footer>
@@ -1095,6 +1105,51 @@
 
     $('btnRandomize').addEventListener('click', randomizeAvatar);
 
+    $('btnSwitchId').addEventListener('click', () => {
+      currentMember = null;
+      badgeCatalog = [];
+      avatar = { ...DEFAULT_AVATAR };
+      $('profileView').classList.remove('on');
+      $('editorView').classList.remove('on');
+      $('verifyForm').style.display = 'none';
+      $('verifyForm').reset();
+      $('lookupForm').reset();
+      $('claimForm').reset();
+      $('claimMsg').className = 'claim-msg';
+      $('claimMsg').textContent = '';
+      hideStatus();
+      $('ieeeIdInput').focus();
+    });
+
+    $('btnCopyId').addEventListener('click', async () => {
+      const id = currentMember && String(currentMember.ieee_id || '');
+      if (!id) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(id);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = id;
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          let copied = false;
+          try {
+            field.select();
+            copied = document.execCommand('copy');
+          } finally {
+            field.remove();
+          }
+          if (!copied) throw new Error('Clipboard copy was unavailable.');
+        }
+        $('claimMsg').className = 'claim-msg ok';
+        $('claimMsg').textContent = 'IEEE Member ID copied.';
+      } catch (err) {
+        $('claimMsg').className = 'claim-msg err';
+        $('claimMsg').textContent = 'Unable to copy the ID. Please copy it from your membership card.';
+      }
+    });
+
     $('btnSaveAvatar').addEventListener('click', async () => {
       $('btnSaveAvatar').disabled = true;
       $('saveMsg').textContent = 'Saving to your SIGHT profile...';
@@ -1115,13 +1170,22 @@
     });
 
     $('btnDownloadCard').addEventListener('click', async () => {
-      if (typeof html2canvas === 'undefined') return;
-      const canvas = await html2canvas($('sight-card'), { scale: 2, backgroundColor: null });
-      const a = document.createElement('a');
-      const safe = (currentMember.name || 'member').replace(/[^a-zA-Z0-9_-]+/g, '-');
-      a.download = 'IEEE-SIGHT-ASU-' + safe + '.png';
-      a.href = canvas.toDataURL('image/png');
-      a.click();
+      if (typeof html2canvas !== 'function') {
+        $('claimMsg').className = 'claim-msg err';
+        $('claimMsg').textContent = 'Card download is unavailable because the image library did not load. Refresh the page and try again.';
+        return;
+      }
+      try {
+        const canvas = await html2canvas($('sight-card'), { scale: 2, backgroundColor: null });
+        const a = document.createElement('a');
+        const safe = (currentMember.name || 'member').replace(/[^a-zA-Z0-9_-]+/g, '-');
+        a.download = 'IEEE-SIGHT-ASU-' + safe + '.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      } catch (err) {
+        $('claimMsg').className = 'claim-msg err';
+        $('claimMsg').textContent = 'Could not create the membership card image. Please try again.';
+      }
     });
   })();
   </script>

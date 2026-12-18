@@ -134,8 +134,8 @@ if (teamGrid) {
         const photo = member.photo
           ? `<img src="${member.photo}" alt="${member.name}" loading="lazy" />`
           : `<div class="team-initials" aria-hidden="true">${initials}</div>`;
-                const linkedin = member.linkedin
-          ? `<a class="team-link" href="${member.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`
+        const linkedin = member.linkedin
+          ? `<a class="team-link" href="${member.linkedin}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M14.4 0H1.6C.7 0 0 .7 0 1.6v12.8c0 .9.7 1.6 1.6 1.6h12.8c.9 0 1.6-.7 1.6-1.6V1.6c0-.9-.7-1.6-1.6-1.6ZM4.8 13.6H2.4V6.4h2.4v7.2ZM3.6 5.4c-.8 0-1.4-.6-1.4-1.4s.6-1.4 1.4-1.4S5 3.2 5 4s-.6 1.4-1.4 1.4ZM13.6 13.6h-2.4V10c0-.9 0-2.1-1.3-2.1S8.4 8.9 8.4 10v3.6H6V6.4h2.3v1h.1c.3-.6 1.1-1.2 2.2-1.2 2.4 0 3 1.6 3 3.6v3.8Z"/></svg>LinkedIn</a>`
           : '';
 
         return `
