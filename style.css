@@ -1445,7 +1445,6 @@ body.subpage #main-site {
 
 
 /* ===== Professional pass: flat surfaces, small radii, no decoration ===== */
-.sight-bg-paths { display: none; }
 .hero-left-slot, .collage-carousel, .partner-box, .form-card, .partnership-aside,
 .team-card, .news-card, .pillar-card, .dash-card, .auth-box { border-radius: 6px; box-shadow: none; }
 .partnership-hero { display: block; background: var(--navy-mid); border-radius: 6px; padding: 32px; }
