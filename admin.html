@@ -554,7 +554,7 @@
       });
     }
 
-    function renderPartnershipRequests(requests) {
+        function renderPartnershipRequests(requests) {
       const list = $('partnershipRequestList');
       list.replaceChildren();
       if (!requests.length) {
@@ -570,14 +570,15 @@
         row.className = 'request-card';
         row.innerHTML = `
           <div class="request-card-header">
-            <strong>${esc(organization)}</strong>
+            <strong>${esc(organization || 'No organization')}</strong>
             <span class="request-date">${esc(formatLocalDateTime(item.timestamp))}</span>
           </div>
           <dl class="request-details">
             <div><dt>Contact</dt><dd>${esc(contactName)}</dd></div>
-            <div><dt>Email</dt><dd><a href="mailto:${esc(email)}">${esc(email)}</a></dd></div>
-            <div><dt>Phone</dt><dd>${esc(item.phone)}</dd></div>
-            <div><dt>Message</dt><dd>${esc(item.message)}</dd></div>
+            <div><dt>Work Email</dt><dd><a href="mailto:${esc(email)}">${esc(email)}</a></dd></div>
+            <div><dt>Type</dt><dd>${esc(item.type)}</dd></div>
+            <div><dt>Collaboration Area</dt><dd>${esc(item.area)}</dd></div>
+            <div><dt>Details</dt><dd>${esc(item.details || item.message)}</dd></div>
           </dl>
         `;
         list.appendChild(row);
