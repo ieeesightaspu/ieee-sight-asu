@@ -205,7 +205,7 @@ if (teamGrid) {
     });
 }
 
-const SIGHT_API_URL = 'https://script.google.com/macros/s/AKfycbxWTS1GkfONfyOWGbgaSma-ooLpbmqmtGIFYvvP1BBiJggd3uXEv4yYVCbFbm9Mf1eR/exec';
+const SIGHT_API_URL = 'https://script.google.com/macros/s/AKfycbwO3xMzW5NF21D8sxuYQn4IVILuORqPB1XtIgRKIIKAF2FoM21PKRYFEr8JPiRuM4HtJQ/exec';
 
 function wireSightForm(formId, buildPayload) {
   const form = document.getElementById(formId);
