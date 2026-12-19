@@ -526,7 +526,7 @@
       return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
     }
 
-    function renderJoinRequests(requests) {
+        function renderJoinRequests(requests) {
       const list = $('joinRequestList');
       list.replaceChildren();
       if (!requests.length) {
@@ -535,22 +535,19 @@
       }
 
       requests.forEach(item => {
-        const email = item.email || '';
-        const ieeeId = item.ieee_id || item.ieeeId || '';
         const row = document.createElement('article');
         row.className = 'request-card';
         row.innerHTML = `
           <div class="request-card-header">
-            <strong>${esc(item.name)}</strong>
+            <strong>${esc(item.name || 'No name')}</strong>
             <span class="request-date">${esc(formatLocalDateTime(item.timestamp))}</span>
           </div>
           <dl class="request-details">
-            <div><dt>Major</dt><dd>${esc(item.major)}</dd></div>
+            <div><dt>ASU Student ID</dt><dd>${esc(item.asu_id)}</dd></div>
+            <div><dt>WhatsApp</dt><dd>${esc(item.phone)}</dd></div>
+            <div><dt>Major &amp; Faculty</dt><dd>${esc(item.major)}</dd></div>
             <div><dt>Year</dt><dd>${esc(item.year)}</dd></div>
-            ${ieeeId ? `<div><dt>IEEE ID</dt><dd>${esc(ieeeId)}</dd></div>` : ''}
-            <div><dt>Email</dt><dd><a href="mailto:${esc(email)}">${esc(email)}</a></dd></div>
-            <div><dt>Phone</dt><dd>${esc(item.phone)}</dd></div>
-            <div><dt>Notes</dt><dd>${esc(item.notes || item.message)}</dd></div>
+            <div><dt>Motivation</dt><dd>${esc(item.motivation || item.notes)}</dd></div>
           </dl>
         `;
         list.appendChild(row);
@@ -738,7 +735,22 @@
       $(tab.button).addEventListener('click', () => selectTab(tab.button));
     });
 
-    $('btnRefresh').addEventListener('click', loadDashboard);
+          $('btnRefresh').addEventListener('click', async () => {
+      const btn = $('btnRefresh');
+      btn.disabled = true;
+      btn.textContent = 'Refreshing...';
+      try {
+        const data = await loadDashboard();
+        if (!data.ok) alert('Refresh failed: ' + data.error);
+      } catch (err) {
+        alert('Refresh error: check API_URL or console.');
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Refresh Data';
+      }
+    });
+
     $('approvedMemberSearch').addEventListener('input', renderApprovedMemberMatches);
 
     $('awardForm').addEventListener('submit', async e => {
@@ -764,7 +776,6 @@
         $('awardBtn').disabled = false;
       }
     });
-
     $('createBadgeForm').addEventListener('submit', async e => {
       e.preventDefault();
       $('createBadgeBtn').disabled = true;
