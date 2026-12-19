@@ -81,6 +81,51 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .dash-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 0 0 24px;
+      padding: 0 0 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .dash-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dash-tab:hover,
+    .dash-tab:focus-visible {
+      color: var(--white);
+      border-color: var(--border-subtle);
+      outline: none;
+    }
+    .dash-tab[aria-selected="true"] {
+      color: var(--white);
+      background: rgba(25, 154, 214, 0.14);
+      border-color: var(--sight-blue);
+    }
+    .dash-tab-count {
+      min-width: 22px;
+      padding: 2px 6px;
+      color: var(--white);
+      background: var(--navy-deep);
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-align: center;
+    }
+    .dash-panel > .dash-grid { margin-top: 0; }
     .stat-pill {
       background: var(--navy-mid);
       border: 1px solid var(--border-subtle);
@@ -152,6 +197,58 @@
       gap: 8px;
       align-items: center;
     }
+    .request-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .request-empty {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .request-card {
+      background: var(--navy-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .request-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 16px;
+      margin-bottom: 10px;
+    }
+    .request-card-header strong {
+      color: var(--white);
+      font-size: 15px;
+    }
+    .request-date {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .request-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px 18px;
+      margin: 0;
+    }
+    .request-details div { min-width: 0; }
+    .request-details dt {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .request-details dd {
+      margin: 2px 0 0;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .request-details a { color: #6bc6f0; }
     .btn-approve {
       background: #147a4c;
       color: #fff;
@@ -256,7 +353,6 @@
           <p>Approve member verifications, create new workshop badges, and award badges in bulk.</p>
         </div>
 
-        <!-- PASSCODE GATE -->
         <form class="auth-box" id="authForm">
           <h3>Officer Sign In</h3>
           <p>Enter the IEEE SIGHT officer passcode to unlock management tools.</p>
@@ -268,12 +364,10 @@
           <div class="msg-line" id="authMsg"></div>
         </form>
 
-        <!-- DASHBOARD -->
         <div class="dash-wrap" id="dashWrap">
           <div class="dash-top">
             <div class="stats-row">
               <div class="stat-pill"><span>Pending Review</span><strong id="statPending">0</strong></div>
-              <div class="stat-pill"><span>Approved Members</span><strong id="statApproved">0</strong></div>
               <div class="stat-pill"><span>Total Badges</span><strong id="statBadges">0</strong></div>
             </div>
             <div class="dash-actions">
@@ -281,14 +375,33 @@
             </div>
           </div>
 
-          <div class="dash-grid">
-            <!-- LEFT: PENDING QUEUE + BULK AWARD -->
-            <div>
-              <div class="dash-card">
-                <h3>Pending Verifications</h3>
-                <div class="pending-list" id="pendingList"></div>
-              </div>
+          <div class="dash-tabs" role="tablist" aria-label="Dashboard sections">
+            <button type="button" class="dash-tab" id="tabVerifications" role="tab" aria-selected="true" aria-controls="panelVerifications">
+              Verifications <span class="dash-tab-count" id="countVerifications">0</span>
+            </button>
+            <button type="button" class="dash-tab" id="tabBadges" role="tab" aria-selected="false" aria-controls="panelBadges" tabindex="-1">
+              Badges <span class="dash-tab-count" id="countBadges">0</span>
+            </button>
+            <button type="button" class="dash-tab" id="tabJoinRequests" role="tab" aria-selected="false" aria-controls="panelJoinRequests" tabindex="-1">
+              Join Requests <span class="dash-tab-count" id="countJoinRequests">0</span>
+            </button>
+            <button type="button" class="dash-tab" id="tabPartnerships" role="tab" aria-selected="false" aria-controls="panelPartnerships" tabindex="-1">
+              Partnerships <span class="dash-tab-count" id="countPartnershipRequests">0</span>
+            </button>
+          </div>
 
+          <section class="dash-panel" id="panelVerifications" role="tabpanel" aria-labelledby="tabVerifications">
+            <div class="stats-row">
+              <div class="stat-pill"><span>Approved Members</span><strong id="statApproved">0</strong></div>
+            </div>
+            <div class="dash-card">
+              <h3>Pending Verifications</h3>
+              <div class="pending-list" id="pendingList"></div>
+            </div>
+          </section>
+
+          <section class="dash-panel" id="panelBadges" role="tabpanel" aria-labelledby="tabBadges" hidden>
+            <div class="dash-grid">
               <div class="dash-card">
                 <h3>Bulk Award Badge</h3>
                 <form id="awardForm">
@@ -310,10 +423,7 @@
                   <div class="msg-line" id="awardMsg"></div>
                 </form>
               </div>
-            </div>
 
-            <!-- RIGHT: CREATE NEW BADGE -->
-            <div>
               <div class="dash-card">
                 <h3>Create New Badge</h3>
                 <form id="createBadgeForm">
@@ -365,7 +475,21 @@
                 </form>
               </div>
             </div>
-          </div>
+          </section>
+
+          <section class="dash-panel" id="panelJoinRequests" role="tabpanel" aria-labelledby="tabJoinRequests" hidden>
+            <div class="dash-card">
+              <h3>Join Requests</h3>
+              <div class="request-list" id="joinRequestList"></div>
+            </div>
+          </section>
+
+          <section class="dash-panel" id="panelPartnerships" role="tabpanel" aria-labelledby="tabPartnerships" hidden>
+            <div class="dash-card">
+              <h3>Partnership Requests</h3>
+              <div class="request-list" id="partnershipRequestList"></div>
+            </div>
+          </section>
         </div>
       </section>
     </main>
@@ -377,9 +501,90 @@
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const safeUrl = u => /^https:\/\/drive\.google\.com\//.test(String(u)) ? esc(u) : '';
+    const tabs = [
+      { button: 'tabVerifications', panel: 'panelVerifications' },
+      { button: 'tabBadges', panel: 'panelBadges' },
+      { button: 'tabJoinRequests', panel: 'panelJoinRequests' },
+      { button: 'tabPartnerships', panel: 'panelPartnerships' }
+    ];
     let passcode = '';
     let approvedMembers = [];
     let hasApprovedMembers = false;
+
+    function selectTab(selectedButton) {
+      tabs.forEach(tab => {
+        const selected = tab.button === selectedButton;
+        $(tab.button).setAttribute('aria-selected', String(selected));
+        $(tab.button).tabIndex = selected ? 0 : -1;
+        $(tab.panel).hidden = !selected;
+      });
+    }
+
+    function formatLocalDateTime(timestamp) {
+      const date = new Date(timestamp);
+      return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+    }
+
+    function renderJoinRequests(requests) {
+      const list = $('joinRequestList');
+      list.replaceChildren();
+      if (!requests.length) {
+        list.innerHTML = '<p class="request-empty">No join requests.</p>';
+        return;
+      }
+
+      requests.forEach(item => {
+        const email = item.email || '';
+        const ieeeId = item.ieee_id || item.ieeeId || '';
+        const row = document.createElement('article');
+        row.className = 'request-card';
+        row.innerHTML = `
+          <div class="request-card-header">
+            <strong>${esc(item.name)}</strong>
+            <span class="request-date">${esc(formatLocalDateTime(item.timestamp))}</span>
+          </div>
+          <dl class="request-details">
+            <div><dt>Major</dt><dd>${esc(item.major)}</dd></div>
+            <div><dt>Year</dt><dd>${esc(item.year)}</dd></div>
+            ${ieeeId ? `<div><dt>IEEE ID</dt><dd>${esc(ieeeId)}</dd></div>` : ''}
+            <div><dt>Email</dt><dd><a href="mailto:${esc(email)}">${esc(email)}</a></dd></div>
+            <div><dt>Phone</dt><dd>${esc(item.phone)}</dd></div>
+            <div><dt>Notes</dt><dd>${esc(item.notes || item.message)}</dd></div>
+          </dl>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderPartnershipRequests(requests) {
+      const list = $('partnershipRequestList');
+      list.replaceChildren();
+      if (!requests.length) {
+        list.innerHTML = '<p class="request-empty">No partnership requests.</p>';
+        return;
+      }
+
+      requests.forEach(item => {
+        const email = item.email || '';
+        const organization = item.organization || item.organization_name || item.org || '';
+        const contactName = item.contact_name || item.contactName || item.name || '';
+        const row = document.createElement('article');
+        row.className = 'request-card';
+        row.innerHTML = `
+          <div class="request-card-header">
+            <strong>${esc(organization)}</strong>
+            <span class="request-date">${esc(formatLocalDateTime(item.timestamp))}</span>
+          </div>
+          <dl class="request-details">
+            <div><dt>Contact</dt><dd>${esc(contactName)}</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:${esc(email)}">${esc(email)}</a></dd></div>
+            <div><dt>Phone</dt><dd>${esc(item.phone)}</dd></div>
+            <div><dt>Message</dt><dd>${esc(item.message)}</dd></div>
+          </dl>
+        `;
+        list.appendChild(row);
+      });
+    }
 
     async function postApi(body) {
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
@@ -447,6 +652,14 @@
       $('statPending').textContent = data.pending.length;
       $('statApproved').textContent = data.approvedCount;
       $('statBadges').textContent = data.badges.length;
+      const joinRequests = Array.isArray(data.joinRequests) ? data.joinRequests : [];
+      const partnershipRequests = Array.isArray(data.partnershipRequests) ? data.partnershipRequests : [];
+      $('countVerifications').textContent = data.pending.length;
+      $('countBadges').textContent = data.badges.length;
+      $('countJoinRequests').textContent = joinRequests.length;
+      $('countPartnershipRequests').textContent = partnershipRequests.length;
+      renderJoinRequests(joinRequests);
+      renderPartnershipRequests(partnershipRequests);
 
       const list = $('pendingList');
       list.innerHTML = '';
@@ -518,6 +731,10 @@
       } finally {
         $('authBtn').disabled = false;
       }
+    });
+
+    tabs.forEach(tab => {
+      $(tab.button).addEventListener('click', () => selectTab(tab.button));
     });
 
     $('btnRefresh').addEventListener('click', loadDashboard);
