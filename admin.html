@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./app.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
   <style>
     .auth-box {
       max-width: 440px;
@@ -57,7 +58,8 @@
       .auth-row { flex-direction: column; }
       .auth-row input,
       .auth-row button { width: 100%; }
-      .auth-row input { flex: initial; min-width: 0; }
+      .auth-row input { flex: initial; min-width: 0; min-height: 44px; }
+      .auth-row button { min-height: 44px; }
     }
 
     .dash-wrap { display: none; }
@@ -317,9 +319,167 @@
     }
     .msg-line.ok { color: #6be89e; }
     .msg-line.err { color: #ff7597; }
+    .qr-scan-card { grid-column: 1 / -1; }
+    #qrReader {
+      width: 100%;
+      max-width: 560px;
+      min-height: 180px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--navy-deep);
+    }
+    #qrReader:empty::before {
+      display: grid;
+      min-height: 180px;
+      place-items: center;
+      padding: 16px;
+      color: var(--text-muted);
+      content: 'Camera preview will appear here when the scanner starts.';
+      font-size: 13px;
+      text-align: center;
+    }
+    #qrReader video,
+    #qrReader canvas {
+      display: block;
+      max-width: 100%;
+      border-radius: 6px;
+    }
+    .qr-scan-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .qr-scan-actions button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    .qr-award-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 4px 0 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .qr-award-toggle input {
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      accent-color: var(--sight-blue);
+      flex: 0 0 auto;
+    }
+    .attendance-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .attendance-toolbar h3 { margin: 0; }
+    .attendance-toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .attendance-filter-group {
+      min-width: 220px;
+      margin-bottom: 0;
+    }
+    .attendance-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+    .attendance-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .attendance-table th,
+    .attendance-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .attendance-table th {
+      color: var(--text-muted);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .attendance-table td:first-child,
+    .attendance-table td:nth-child(3) {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
     @media (max-width: 920px) {
-      .dash-grid, .field-row { grid-template-columns: 1fr; }
+      .dash-grid, .field-row { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .attendance-toolbar-controls { width: 100%; align-items: stretch; }
+      .attendance-filter-group { min-width: 0; flex: 1 1 100%; }
+      #btnExportAttendance { width: 100%; }
+    }
+
+    @media (max-width: 600px) {
+      .auth-box,
+      .dash-card {
+        padding: 18px 16px;
+      }
+      .dash-tabs {
+        max-width: 100%;
+        gap: 6px;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+      }
+      .dash-tab {
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+      .stat-pill {
+        min-width: 0;
+        flex: 1 1 130px;
+      }
+      .pending-item {
+        align-items: stretch;
+      }
+      .pending-info {
+        flex: 1 1 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .pending-actions {
+        width: 100%;
+      }
+      .pending-actions button,
+      .pending-actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .btn-approve,
+      .btn-reject {
+        min-height: 44px;
+      }
+      .request-card {
+        padding: 14px;
+      }
+      .request-details {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .request-card-header strong,
+      .request-date {
+        overflow-wrap: anywhere;
+      }
+      .qr-scan-actions button { min-height: 44px; }
     }
   </style>
 </head>
@@ -382,6 +542,12 @@
             </button>
             <button type="button" class="dash-tab" id="tabBadges" role="tab" aria-selected="false" aria-controls="panelBadges" tabindex="-1">
               Badges <span class="dash-tab-count" id="countBadges">0</span>
+            </button>
+            <button type="button" class="dash-tab" id="tabAttendance" role="tab" aria-selected="false" aria-controls="panelAttendance" tabindex="-1">
+              Attendance <span class="dash-tab-count" id="countAttendance">0</span>
+            </button>
+            <button type="button" class="dash-tab" id="tabIssues" role="tab" aria-selected="false" aria-controls="panelIssues" tabindex="-1">
+              Support / Issues <span class="dash-tab-count" id="countIssues">0</span>
             </button>
             <button type="button" class="dash-tab" id="tabJoinRequests" role="tab" aria-selected="false" aria-controls="panelJoinRequests" tabindex="-1">
               Join Requests <span class="dash-tab-count" id="countJoinRequests">0</span>
@@ -475,6 +641,103 @@
                   <div class="msg-line" id="createBadgeMsg"></div>
                 </form>
               </div>
+
+              <div class="dash-card qr-scan-card">
+                <h3>Scan Member QR</h3>
+                <p class="member-picker-hint">Scan a member profile QR code or numeric IEEE ID to record attendance.</p>
+                <div class="form-group">
+                  <label for="scanWorkshopSelect">Event / Workshop</label>
+                  <select id="scanWorkshopSelect" required>
+                    <option value="">Select a workshop</option>
+                  </select>
+                </div>
+                <label class="qr-award-toggle" for="qrAwardBadge">
+                  <input type="checkbox" id="qrAwardBadge" checked />
+                  <span>Also award the linked badge after check-in</span>
+                </label>
+                <div id="qrReader" role="region" aria-label="Member QR scanner"></div>
+                <div class="qr-scan-actions">
+                  <button type="button" class="btn-primary" id="startQrScanner">Start Scanner</button>
+                  <button type="button" class="btn-secondary" id="stopQrScanner" disabled>Stop Scanner</button>
+                </div>
+                <div class="msg-line" id="qrScanMsg" role="status" aria-live="polite">Scanner is stopped.</div>
+                <p class="member-picker-hint">Scanning logs IEEE ID, event ID, and timestamp for IEEE SIGHT officers only.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="dash-panel" id="panelAttendance" role="tabpanel" aria-labelledby="tabAttendance" hidden>
+            <div class="stats-row">
+              <div class="stat-pill"><span>Filtered Attendees</span><strong id="statAttendance">0</strong></div>
+            </div>
+            <div class="dash-card">
+              <h3>Create Workshop</h3>
+              <form id="createWorkshopForm">
+                <div class="field-row">
+                  <div class="form-group">
+                    <label for="workshopTitleInput">Title</label>
+                    <input type="text" id="workshopTitleInput" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="workshopEventIdInput">Event ID (no spaces)</label>
+                    <input type="text" id="workshopEventIdInput" pattern="[^\s]+" required />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="form-group">
+                    <label for="workshopDateInput">Date</label>
+                    <input type="date" id="workshopDateInput" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="workshopBadgeSelect">Linked Badge (optional)</label>
+                    <select id="workshopBadgeSelect">
+                      <option value="">No linked badge</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary" id="createWorkshopBtn">Create Workshop</button>
+                <div class="msg-line" id="createWorkshopMsg" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+            <div class="dash-card">
+              <div class="attendance-toolbar">
+                <h3>Recent Check-ins</h3>
+                <div class="attendance-toolbar-controls">
+                  <div class="form-group attendance-filter-group">
+                    <label for="attendanceFilterSelect">Workshop</label>
+                    <select id="attendanceFilterSelect">
+                      <option value="all">All Workshops</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn-secondary" id="btnExportAttendance" disabled>Export CSV</button>
+                </div>
+              </div>
+              <div class="attendance-table-scroll">
+                <table class="attendance-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Timestamp</th>
+                      <th scope="col">Member Name</th>
+                      <th scope="col">IEEE ID</th>
+                      <th scope="col">Workshop</th>
+                      <th scope="col">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendanceRows"></tbody>
+                </table>
+              </div>
+              <p class="request-empty" id="attendanceEmpty"></p>
+            </div>
+          </section>
+
+          <section class="dash-panel" id="panelIssues" role="tabpanel" aria-labelledby="tabIssues" hidden>
+            <div class="stats-row">
+              <div class="stat-pill"><span>Open Issues</span><strong id="statOpenIssues">0</strong></div>
+            </div>
+            <div class="dash-card">
+              <h3>Member Reports</h3>
+              <div class="msg-line" id="issuesMsg" role="status" aria-live="polite"></div>
+              <div class="request-list" id="issueList"></div>
             </div>
           </section>
 
@@ -506,14 +769,567 @@
     const tabs = [
       { button: 'tabVerifications', panel: 'panelVerifications' },
       { button: 'tabBadges', panel: 'panelBadges' },
+      { button: 'tabAttendance', panel: 'panelAttendance' },
+      { button: 'tabIssues', panel: 'panelIssues' },
       { button: 'tabJoinRequests', panel: 'panelJoinRequests' },
       { button: 'tabPartnerships', panel: 'panelPartnerships' }
     ];
     let passcode = '';
     let approvedMembers = [];
     let hasApprovedMembers = false;
+    let qrScanner = null;
+    let qrScannerStarting = false;
+    let qrScannerStopRequested = false;
+    const recentQrScans = new Map();
+    const pendingQrAwards = new Set();
+    let workshops = [];
+    let attendanceRows = [];
+    let attendanceAvailable = false;
+    let issueRows = [];
+    let issuesAvailable = false;
+
+    function setQrScanMessage(message, state) {
+      const line = $('qrScanMsg');
+      line.className = 'msg-line' + (state ? ' ' + state : '');
+      line.textContent = message;
+    }
+
+    function updateQrScannerButtons() {
+      const isScanning = Boolean(qrScanner && qrScanner.isScanning);
+      $('startQrScanner').disabled = qrScannerStarting || isScanning;
+      $('stopQrScanner').disabled = !isScanning && (!qrScannerStarting || qrScannerStopRequested);
+    }
+
+    function extractMemberId(decodedText) {
+      const text = String(decodedText == null ? '' : decodedText);
+      try {
+        const url = new URL(text);
+        return (url.searchParams.get('id') || '').trim();
+      } catch (err) {
+        const trimmed = text.trim();
+        return /^\d+$/.test(trimmed) ? trimmed : '';
+      }
+    }
+
+    function isAlreadyAwardedResponse(response) {
+      const values = [
+        response.already,
+        response.already_awarded,
+        response.alreadyAwarded,
+        response.already_count,
+        response.alreadyCount
+      ];
+      if (values.some(value =>
+        value === true ||
+        (Array.isArray(value) && value.length > 0) ||
+        (typeof value === 'string' && /^(true|yes|already|duplicate)$/i.test(value.trim())) ||
+        Number(value) > 0
+      )) return true;
+
+      const detail = [response.error, response.message, response.status].join(' ');
+      return /already[\s_-]*(?:been[\s_-]*)?(?:awarded|badge|exists?)|duplicate/i.test(detail);
+    }
+
+    function isAlreadyCheckedInResponse(response) {
+      const values = [
+        response.already,
+        response.duplicate,
+        response.already_checked_in,
+        response.alreadyCheckedIn
+      ];
+      if (values.some(value =>
+        value === true ||
+        (Array.isArray(value) && value.length > 0) ||
+        (typeof value === 'string' && /^(true|yes|already|duplicate)$/i.test(value.trim())) ||
+        Number(value) > 0
+      )) return true;
+
+      const detail = [response.error, response.message, response.status].join(' ');
+      return /already[\s_-]*(?:been[\s_-]*)?checked[\s_-]*in|duplicate/i.test(detail);
+    }
+
+    function getAttendanceField(record, fieldNames) {
+      for (const fieldName of fieldNames) {
+        if (record && record[fieldName] != null && record[fieldName] !== '') {
+          return String(record[fieldName]);
+        }
+      }
+      return '';
+    }
+
+    function findWorkshop(eventId) {
+      return workshops.find(workshop => String(workshop.event_id || '') === String(eventId || ''));
+    }
+
+    function syncLinkedBadgeFromWorkshop() {
+      if (!$('qrAwardBadge').checked) return;
+      const workshop = findWorkshop($('scanWorkshopSelect').value);
+      const badgeId = workshop && String(workshop.linked_badge_id || '');
+      if (!badgeId) return;
+      const badgeExists = Array.from($('awardBadgeSelect').options)
+        .some(option => option.value === badgeId);
+      if (badgeExists) $('awardBadgeSelect').value = badgeId;
+    }
+
+    function renderWorkshopSelects() {
+      const scanSelect = $('scanWorkshopSelect');
+      const scanValue = scanSelect.value;
+      scanSelect.replaceChildren();
+      const scanPlaceholder = document.createElement('option');
+      scanPlaceholder.value = '';
+      scanPlaceholder.textContent = workshops.length ? 'Select a workshop' : 'No workshops available';
+      scanSelect.appendChild(scanPlaceholder);
+
+      const attendanceSelect = $('attendanceFilterSelect');
+      const attendanceValue = attendanceSelect.value || 'all';
+      attendanceSelect.replaceChildren();
+      const allWorkshops = document.createElement('option');
+      allWorkshops.value = 'all';
+      allWorkshops.textContent = 'All Workshops';
+      attendanceSelect.appendChild(allWorkshops);
+
+      workshops.forEach(workshop => {
+        const eventId = String(workshop.event_id || '').trim();
+        if (!eventId) return;
+        const title = String(workshop.title || 'Workshop');
+        const optionText = title + ' (' + eventId + ')';
+
+        const scanOption = document.createElement('option');
+        scanOption.value = eventId;
+        scanOption.textContent = optionText;
+        scanSelect.appendChild(scanOption);
+
+        const attendanceOption = document.createElement('option');
+        attendanceOption.value = eventId;
+        attendanceOption.textContent = optionText;
+        attendanceSelect.appendChild(attendanceOption);
+      });
+      if (Array.from(scanSelect.options).some(option => option.value === scanValue)) {
+        scanSelect.value = scanValue;
+      }
+      if (Array.from(attendanceSelect.options).some(option => option.value === attendanceValue)) {
+        attendanceSelect.value = attendanceValue;
+      }
+
+      const linkedBadgeSelect = $('workshopBadgeSelect');
+      const linkedBadgeValue = linkedBadgeSelect.value;
+      linkedBadgeSelect.replaceChildren();
+      const noBadge = document.createElement('option');
+      noBadge.value = '';
+      noBadge.textContent = 'No linked badge';
+      linkedBadgeSelect.appendChild(noBadge);
+      Array.from($('awardBadgeSelect').options).forEach(badgeOption => {
+        const option = document.createElement('option');
+        option.value = badgeOption.value;
+        option.textContent = badgeOption.textContent;
+        linkedBadgeSelect.appendChild(option);
+      });
+      if (Array.from(linkedBadgeSelect.options).some(option => option.value === linkedBadgeValue)) {
+        linkedBadgeSelect.value = linkedBadgeValue;
+      }
+      syncLinkedBadgeFromWorkshop();
+    }
+
+    function getFilteredAttendanceRows() {
+      const selectedEventId = $('attendanceFilterSelect').value || 'all';
+      if (selectedEventId === 'all') return attendanceRows.slice();
+      return attendanceRows.filter(record =>
+        getAttendanceField(record, ['event_id', 'eventId', 'workshop_id', 'event']) === selectedEventId
+      );
+    }
+
+    function getAttendanceMemberName(ieeeId) {
+      const normalizedId = String(ieeeId || '').trim().toLowerCase();
+      const member = approvedMembers.find(item =>
+        String(item.ieee_id || '').trim().toLowerCase() === normalizedId
+      );
+      return member ? String(member.name || '—') : '—';
+    }
+
+    function getWorkshopLabel(eventId) {
+      const workshop = findWorkshop(eventId);
+      return workshop
+        ? String(workshop.title || 'Workshop') + ' (' + eventId + ')'
+        : String(eventId || '—');
+    }
+
+    function renderAttendanceTable() {
+      const tbody = $('attendanceRows');
+      tbody.replaceChildren();
+      const filteredRows = getFilteredAttendanceRows();
+      $('statAttendance').textContent = String(filteredRows.length);
+      $('countAttendance').textContent = String(attendanceRows.length);
+      $('btnExportAttendance').disabled = !attendanceAvailable || !filteredRows.length;
+
+      if (!attendanceAvailable) {
+        $('attendanceEmpty').textContent = 'Attendance data is not included in the admin_list response yet.';
+        return;
+      }
+      if (!filteredRows.length) {
+        $('attendanceEmpty').textContent = attendanceRows.length
+          ? 'No check-ins for the selected workshop.'
+          : 'No recent check-ins.';
+        return;
+      }
+
+      $('attendanceEmpty').textContent = '';
+      filteredRows.forEach(record => {
+        const row = record && typeof record === 'object' ? record : {};
+        const eventId = getAttendanceField(row, ['event_id', 'eventId', 'workshop_id', 'event']);
+        const ieeeId = getAttendanceField(row, ['ieee_id', 'member_id', 'memberId']);
+        const timestamp = getAttendanceField(row, ['timestamp', 'checked_in_at', 'created_at', 'checkedAt']);
+        const values = [
+          formatLocalDateTime(timestamp) || timestamp || '—',
+          getAttendanceMemberName(ieeeId),
+          ieeeId || '—',
+          getWorkshopLabel(eventId),
+          getAttendanceField(row, ['source']) || '—'
+        ];
+        const tr = document.createElement('tr');
+        values.forEach((value, index) => {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          if (index === 2) cell.style.fontFamily = "'JetBrains Mono', monospace";
+          tr.appendChild(cell);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function appendAttendanceCheckin(response, eventId, memberId) {
+      if (!attendanceAvailable) return;
+      const returnedRecord = response.attendance_record || response.checkin || response.attendance;
+      const record = returnedRecord && typeof returnedRecord === 'object' && !Array.isArray(returnedRecord)
+        ? returnedRecord
+        : {};
+      attendanceRows.unshift(Object.assign({
+        event_id: eventId,
+        ieee_id: memberId,
+        timestamp: new Date().toISOString(),
+        source: 'qr'
+      }, record));
+      renderAttendanceTable();
+    }
+
+    function exportAttendanceCsv() {
+      const filteredRows = getFilteredAttendanceRows();
+      if (!attendanceAvailable || !filteredRows.length) return;
+      const fields = [
+        ['Timestamp', record => getAttendanceField(record, ['timestamp', 'checked_in_at', 'created_at', 'checkedAt'])],
+        ['Member Name', record => getAttendanceMemberName(getAttendanceField(record, ['ieee_id', 'member_id', 'memberId']))],
+        ['IEEE ID', record => getAttendanceField(record, ['ieee_id', 'member_id', 'memberId'])],
+        ['Workshop', record => getWorkshopLabel(getAttendanceField(record, ['event_id', 'eventId', 'workshop_id', 'event']))],
+        ['Source', record => getAttendanceField(record, ['source'])]
+      ];
+      const csvCell = value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+      const lines = [fields.map(field => csvCell(field[0])).join(',')];
+      filteredRows.forEach(record => {
+        lines.push(fields.map(field => csvCell(field[1](record))).join(','));
+      });
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      const selectedEventId = $('attendanceFilterSelect').value || 'all';
+      const fileEventId = selectedEventId === 'all'
+        ? 'all'
+        : selectedEventId.replace(/[^a-zA-Z0-9_-]+/g, '-');
+      link.download = 'attendance-' + fileEventId + '.csv';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+    }
+
+    function getIssueId(issue) {
+      const id = issue.issue_id != null ? issue.issue_id
+        : issue.issueId != null ? issue.issueId
+          : issue.id;
+      return id == null ? '' : String(id).trim();
+    }
+
+    function isIssueResolved(issue) {
+      const status = String(issue.status || 'Open').trim().toLowerCase();
+      return status === 'resolved' || status === 'closed';
+    }
+
+    function appendIssueDetail(details, label, value) {
+      if (value == null || value === '') return;
+      const wrapper = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const description = document.createElement('dd');
+      description.textContent = String(value);
+      wrapper.append(term, description);
+      details.appendChild(wrapper);
+    }
+
+    function renderIssueList() {
+      const list = $('issueList');
+      list.replaceChildren();
+      const openCount = issueRows.filter(issue => issue && typeof issue === 'object' && !isIssueResolved(issue)).length;
+      $('statOpenIssues').textContent = String(openCount);
+      $('countIssues').textContent = String(openCount);
+
+      if (!issuesAvailable) {
+        const message = document.createElement('p');
+        message.className = 'request-empty';
+        message.textContent = 'Issue reports are not included in the admin_list response yet.';
+        list.appendChild(message);
+        return;
+      }
+      if (!issueRows.length) {
+        const message = document.createElement('p');
+        message.className = 'request-empty';
+        message.textContent = 'No member issue reports.';
+        list.appendChild(message);
+        return;
+      }
+
+      issueRows.forEach(issue => {
+        if (!issue || typeof issue !== 'object') return;
+        const issueId = getIssueId(issue);
+        const status = String(issue.status || 'Open');
+        const card = document.createElement('article');
+        card.className = 'request-card';
+
+        const header = document.createElement('div');
+        header.className = 'request-card-header';
+        const heading = document.createElement('strong');
+        heading.textContent = issue.name
+          ? String(issue.name) + ' — ' + String(issue.ieee_id || 'Member')
+          : 'IEEE ID: ' + String(issue.ieee_id || 'Unknown');
+        const statusLabel = document.createElement('span');
+        statusLabel.className = 'request-date';
+        statusLabel.textContent = status;
+        header.append(heading, statusLabel);
+        card.appendChild(header);
+
+        const details = document.createElement('dl');
+        details.className = 'request-details';
+        appendIssueDetail(details, 'Issue ID', issueId);
+        appendIssueDetail(details, 'IEEE ID', issue.ieee_id || issue.member_id);
+        appendIssueDetail(details, 'Type', issue.issue_type || issue.type);
+        appendIssueDetail(details, 'Reported', formatLocalDateTime(issue.timestamp || issue.created_at) || issue.timestamp || issue.created_at);
+        appendIssueDetail(details, 'Page', issue.url);
+        appendIssueDetail(details, 'Details', issue.details || issue.message);
+        card.appendChild(details);
+
+        const actions = document.createElement('div');
+        actions.className = 'pending-actions';
+        const resolveButton = document.createElement('button');
+        resolveButton.type = 'button';
+        resolveButton.className = 'btn-approve';
+        resolveButton.textContent = isIssueResolved(issue) ? 'Resolved' : 'Mark Resolved';
+        resolveButton.disabled = isIssueResolved(issue) || !issueId;
+        resolveButton.title = !issueId && !isIssueResolved(issue) ? 'This report has no issue ID and cannot be resolved here.' : '';
+        resolveButton.addEventListener('click', () => resolveIssue(issueId, resolveButton));
+        actions.appendChild(resolveButton);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
+    async function resolveIssue(issueId, button) {
+      if (!issueId) return;
+      button.disabled = true;
+      button.textContent = 'Resolving...';
+      $('issuesMsg').className = 'msg-line';
+      $('issuesMsg').textContent = 'Updating issue status...';
+      try {
+        const response = await postApi({ action: 'admin_resolve_issue', passcode, issue_id: issueId });
+        if (!response.ok) throw new Error(response.error || 'The server rejected the status update.');
+        const issue = issueRows.find(item => item && getIssueId(item) === issueId);
+        if (issue) issue.status = 'Resolved';
+        renderIssueList();
+        $('issuesMsg').className = 'msg-line ok';
+        $('issuesMsg').textContent = 'Issue ' + issueId + ' marked resolved.';
+      } catch (err) {
+        button.disabled = false;
+        button.textContent = 'Mark Resolved';
+        $('issuesMsg').className = 'msg-line err';
+        $('issuesMsg').textContent = 'Could not resolve issue ' + issueId + ': ' + err.message;
+      }
+    }
+
+    async function releaseQrScanner(scanner) {
+      let cleanupError = null;
+      try {
+        if (scanner.isScanning) await scanner.stop();
+      } catch (err) {
+        cleanupError = err;
+      }
+      try {
+        scanner.clear();
+      } catch (err) {
+        if (!cleanupError) cleanupError = err;
+      }
+      if (qrScanner === scanner) qrScanner = null;
+      if (cleanupError) throw cleanupError;
+    }
+
+    async function stopQrScanner() {
+      if (!qrScanner) {
+        $('qrReader').replaceChildren();
+        setQrScanMessage('Scanner is stopped.');
+        updateQrScannerButtons();
+        return;
+      }
+      if (qrScannerStarting) {
+        qrScannerStopRequested = true;
+        setQrScanMessage('Stopping scanner after camera startup...');
+        updateQrScannerButtons();
+        return;
+      }
+
+      const scanner = qrScanner;
+      $('stopQrScanner').disabled = true;
+      try {
+        await releaseQrScanner(scanner);
+        setQrScanMessage('Scanner is stopped.');
+      } catch (err) {
+        setQrScanMessage('Could not stop the scanner: ' + err.message, 'err');
+      } finally {
+        updateQrScannerButtons();
+      }
+    }
+
+    async function handleQrScan(decodedText) {
+      const memberId = extractMemberId(decodedText);
+      if (!/^\d+$/.test(memberId)) {
+        setQrScanMessage('This QR code does not contain a valid IEEE Member ID. Scan a member profile QR or numeric ID.', 'err');
+        return;
+      }
+
+      const badgeId = $('awardBadgeSelect').value;
+      const eventId = $('scanWorkshopSelect').value.trim();
+      const awardBadge = $('qrAwardBadge').checked;
+      if (!eventId) {
+        setQrScanMessage('Select an event or workshop before scanning.', 'err');
+        return;
+      }
+      if (awardBadge && !badgeId) {
+        setQrScanMessage('Select a badge or turn off the optional badge award before scanning.', 'err');
+        return;
+      }
+      if (!passcode) {
+        setQrScanMessage('Sign in with the officer passcode before recording attendance.', 'err');
+        return;
+      }
+
+      const now = Date.now();
+      recentQrScans.forEach((scannedAt, id) => {
+        if (now - scannedAt >= 3000) recentQrScans.delete(id);
+      });
+      const lastScannedAt = recentQrScans.get(memberId);
+      if (pendingQrAwards.has(memberId) || (lastScannedAt && now - lastScannedAt < 3000)) return;
+      recentQrScans.set(memberId, now);
+      pendingQrAwards.add(memberId);
+
+      setQrScanMessage('Recording attendance for IEEE ID ' + memberId + '...');
+      let checkinMessage = '';
+      let checkinError = '';
+      try {
+        const response = await postApi({
+          action: 'admin_checkin',
+          passcode,
+          event_id: eventId,
+          ieee_id: memberId,
+          source: 'qr'
+        });
+        if (isAlreadyCheckedInResponse(response)) {
+          checkinMessage = 'IEEE ID ' + memberId + ' was already checked in for ' + eventId + '.';
+        } else if (!response.ok) {
+          throw new Error(response.error || 'The server rejected the check-in.');
+        } else {
+          checkinMessage = 'Checked in IEEE ID ' + memberId + ' for ' + eventId + '.';
+          appendAttendanceCheckin(response, eventId, memberId);
+        }
+      } catch (err) {
+        checkinError = err.message;
+      }
+
+      let awardMessage = '';
+      let awardError = '';
+      if (awardBadge) {
+        try {
+          const response = await postApi({
+            action: 'admin_award_badge',
+            passcode,
+            badge_id: badgeId,
+            ieee_ids: memberId
+          });
+          if (isAlreadyAwardedResponse(response)) {
+            awardMessage = 'Badge ' + badgeId + ' was already awarded.';
+          } else if (!response.ok) {
+            throw new Error(response.error || 'The server rejected the badge award.');
+          } else if (Number(response.updated) === 0) {
+            awardMessage = 'No new badge award was made; the member may already have it.';
+          } else {
+            awardMessage = 'Badge ' + badgeId + ' awarded.';
+          }
+        } catch (err) {
+          awardError = err.message;
+        }
+      }
+
+      pendingQrAwards.delete(memberId);
+      const messages = [];
+      if (checkinError) messages.push('Check-in failed: ' + checkinError);
+      else messages.push(checkinMessage);
+      if (awardError) messages.push('Badge award failed: ' + awardError);
+      else if (awardMessage) messages.push(awardMessage);
+      setQrScanMessage(messages.join(' '), checkinError || awardError ? 'err' : 'ok');
+    }
+
+    async function startQrScanner() {
+      if (qrScanner || qrScannerStarting) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        setQrScanMessage('QR scanner library did not load. Check your connection and reload the page.', 'err');
+        return;
+      }
+
+      const scanner = new Html5Qrcode('qrReader');
+      qrScanner = scanner;
+      qrScannerStarting = true;
+      qrScannerStopRequested = false;
+      updateQrScannerButtons();
+      setQrScanMessage('Requesting camera access...');
+      try {
+        await scanner.start(
+          { facingMode: 'environment' },
+          {
+            fps: 10,
+            qrbox: (width, height) => {
+              const size = Math.floor(Math.min(width, height, 280) * 0.8);
+              return { width: size, height: size };
+            }
+          },
+          handleQrScan
+        );
+        qrScannerStarting = false;
+        if (qrScannerStopRequested) {
+          qrScannerStopRequested = false;
+          await stopQrScanner();
+          return;
+        }
+        setQrScanMessage('Scanner is active. Point the camera at a member QR code.');
+      } catch (err) {
+        qrScannerStarting = false;
+        try {
+          await releaseQrScanner(scanner);
+        } catch (cleanupError) {
+          console.error('Unable to fully clean up the QR scanner after startup failed.', cleanupError);
+        }
+        setQrScanMessage('Could not start the camera: ' + err.message, 'err');
+      } finally {
+        qrScannerStarting = false;
+        qrScannerStopRequested = false;
+        updateQrScannerButtons();
+      }
+    }
 
     function selectTab(selectedButton) {
+      if (selectedButton !== 'tabBadges') stopQrScanner();
       tabs.forEach(tab => {
         const selected = tab.button === selectedButton;
         $(tab.button).setAttribute('aria-selected', String(selected));
@@ -658,12 +1474,18 @@
       $('statBadges').textContent = data.badges.length;
       const joinRequests = Array.isArray(data.joinRequests) ? data.joinRequests : [];
       const partnershipRequests = Array.isArray(data.partnershipRequests) ? data.partnershipRequests : [];
+      workshops = Array.isArray(data.workshops) ? data.workshops : [];
+      attendanceAvailable = Array.isArray(data.attendance);
+      attendanceRows = attendanceAvailable ? data.attendance.slice() : [];
+      issuesAvailable = Array.isArray(data.issues);
+      issueRows = issuesAvailable ? data.issues.slice() : [];
       $('countVerifications').textContent = data.pending.length;
       $('countBadges').textContent = data.badges.length;
       $('countJoinRequests').textContent = joinRequests.length;
       $('countPartnershipRequests').textContent = partnershipRequests.length;
       renderJoinRequests(joinRequests);
       renderPartnershipRequests(partnershipRequests);
+      renderIssueList();
 
       const list = $('pendingList');
       list.innerHTML = '';
@@ -710,6 +1532,8 @@
         opt.textContent = b.title + ' (' + b.badge_id + ')';
         sel.appendChild(opt);
       });
+      renderWorkshopSelects();
+      renderAttendanceTable();
 
       return data;
     }
@@ -741,8 +1565,38 @@
       $(tab.button).addEventListener('click', () => selectTab(tab.button));
     });
 
+    $('startQrScanner').addEventListener('click', startQrScanner);
+    $('stopQrScanner').addEventListener('click', stopQrScanner);
     $('btnRefresh').addEventListener('click', loadDashboard);
+    $('btnExportAttendance').addEventListener('click', exportAttendanceCsv);
+    $('attendanceFilterSelect').addEventListener('change', renderAttendanceTable);
+    $('scanWorkshopSelect').addEventListener('change', syncLinkedBadgeFromWorkshop);
+    $('qrAwardBadge').addEventListener('change', syncLinkedBadgeFromWorkshop);
     $('approvedMemberSearch').addEventListener('input', renderApprovedMemberMatches);
+
+    window.addEventListener('pagehide', () => {
+      const scanner = qrScanner;
+      if (!scanner) return;
+      qrScannerStopRequested = true;
+      if (qrScannerStarting) return;
+      qrScanner = null;
+      qrScannerStarting = false;
+      qrScannerStopRequested = false;
+      setQrScanMessage('Scanner is stopped.');
+      updateQrScannerButtons();
+      (async () => {
+        try {
+          if (scanner.isScanning) await scanner.stop();
+        } catch (err) {
+          console.error('Unable to stop the QR scanner while leaving the page.', err);
+        }
+        try {
+          scanner.clear();
+        } catch (err) {
+          console.error('Unable to clear the QR scanner while leaving the page.', err);
+        }
+      })();
+    });
 
     $('awardForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -765,6 +1619,41 @@
         $('awardMsg').textContent = 'Failed: ' + err.message;
       } finally {
         $('awardBtn').disabled = false;
+      }
+    });
+
+    $('createWorkshopForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const button = $('createWorkshopBtn');
+      const message = $('createWorkshopMsg');
+      button.disabled = true;
+      message.className = 'msg-line';
+      message.textContent = 'Creating workshop...';
+      try {
+        const response = await postApi({
+          action: 'admin_create_workshop',
+          passcode,
+          title: $('workshopTitleInput').value.trim(),
+          event_id: $('workshopEventIdInput').value.trim(),
+          date: $('workshopDateInput').value,
+          linked_badge_id: $('workshopBadgeSelect').value
+        });
+        if (!response.ok) throw new Error(response.error || 'The server rejected the workshop.');
+        $('createWorkshopForm').reset();
+        message.className = 'msg-line ok';
+        message.textContent = 'Workshop created.';
+        try {
+          const refreshed = await loadDashboard();
+          if (!refreshed.ok) throw new Error(refreshed.error || 'Dashboard refresh failed.');
+        } catch (refreshError) {
+          message.className = 'msg-line err';
+          message.textContent = 'Workshop created, but the dashboard could not refresh: ' + refreshError.message;
+        }
+      } catch (err) {
+        message.className = 'msg-line err';
+        message.textContent = 'Failed: ' + err.message;
+      } finally {
+        button.disabled = false;
       }
     });
 

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./qr.js" defer></script>
   <style>
     .lookup-bar {
       display: flex;
@@ -19,7 +20,7 @@
       gap: 10px;
       align-items: flex-end;
       margin-bottom: 24px;
-      max-width: 640px;
+      max-width: 540px;
     }
     .lookup-field,
     .claim-field {
@@ -58,7 +59,7 @@
       background: var(--navy-mid);
       border: 1px solid var(--border-subtle);
       margin-bottom: 24px;
-      max-width: 640px;
+      max-width: 540px;
       font-size: 14px;
       line-height: 1.6;
       color: var(--text-muted);
@@ -111,8 +112,9 @@
     }
     .sc-body {
       display: flex;
+      position: relative;
       gap: 20px;
-      padding: 22px;
+      padding: 22px 148px 22px 22px;
       align-items: center;
     }
     .sc-avatar-box {
@@ -187,6 +189,37 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
+    .sc-meta-right {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      right: 22px;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 112px;
+      transform: translateY(-50%);
+    }
+    .sc-qr {
+      display: flex;
+      flex: 0 0 112px;
+      align-items: center;
+      justify-content: center;
+      width: 112px;
+      height: 112px;
+      padding: 4px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .sc-qr canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
     .sc-mini-badge {
       width: 28px;
       height: 28px;
@@ -207,6 +240,17 @@
     .sc-stripe span:nth-child(3) { background: var(--sight-crimson); }
 
     .card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .card-actions #btnSwitchId {
+      margin-left: auto;
+      padding: 10px 0;
+      color: var(--text-muted);
+      background: transparent;
+      border: 0;
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .card-actions #btnSwitchId:hover { color: var(--white); }
 
     /* Badges & Claim Bar */
     .badges-head {
@@ -239,6 +283,31 @@
     }
     .claim-msg.ok { color: #6be89e; }
     .claim-msg.err { color: #ff7597; }
+    .issue-report-section { margin-top: 24px; }
+    .issue-report-card {
+      max-width: 760px;
+      margin-top: 12px;
+      padding: 22px;
+      background: var(--navy-mid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+    .issue-report-card h3 {
+      margin-bottom: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+    }
+    .issue-report-card p {
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .issue-report-card .claim-msg { margin-bottom: 0; }
+    .profile-privacy-note {
+      margin: 14px 0 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
 
     .badges-grid {
       display: grid;
@@ -257,7 +326,7 @@
       gap: 8px;
     }
     .badge-medal.locked {
-      opacity: 0.42;
+      opacity: 0.6;
       background: transparent;
     }
     .badge-circle {
@@ -364,10 +433,82 @@
     .dot.on { border-color: var(--white); outline: 2px solid var(--sight-blue); outline-offset: 2px; }
 
     @media (max-width: 920px) {
-      .profile-layout, .editor-layout { grid-template-columns: 1fr; }
+      .profile-layout, .editor-layout { grid-template-columns: minmax(0, 1fr); }
       .editor-preview { position: static; }
       #sight-card { width: 100%; min-width: 310px; }
       .sc-body { flex-direction: column; align-items: flex-start; }
+      .sc-info { width: 100%; }
+    }
+
+    @media (max-width: 600px) {
+      .card-stage {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .lookup-bar,
+      .claim-bar {
+        width: 100%;
+        align-items: stretch;
+      }
+      .lookup-field,
+      .claim-field {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .lookup-bar input,
+      .claim-bar input,
+      .lookup-bar button,
+      .claim-bar button {
+        min-height: 44px;
+      }
+      .lookup-bar button,
+      .claim-bar button {
+        width: 100%;
+      }
+      .sc-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .sc-branch {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .sc-body {
+        padding: 16px 126px 16px 16px;
+        gap: 16px;
+      }
+      .sc-meta-right { right: 16px; }
+      .sc-qr {
+        flex-basis: 88px;
+        width: 88px;
+        height: 88px;
+      }
+      .sc-meta {
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      .sc-badges-row {
+        justify-content: flex-start;
+      }
+      .badges-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .card-actions {
+        gap: 8px;
+      }
+      .issue-report-card { padding: 18px 16px; }
+      .editor-panel {
+        padding: 16px;
+      }
+      .editor-panel .chip {
+        min-height: 44px;
+      }
+      .editor-panel .dot {
+        width: 44px;
+        height: 44px;
+      }
     }
   </style>
 </head>
@@ -386,7 +527,7 @@
           <a href="./index.html">Home</a>
           <a href="./news.html">News &amp; Events</a>
           <a href="./partnership.html">Partnerships</a>
-          <a href="./team.html">Team</a>
+          <a href="./team.html">About Us</a>
           <a href="./profile.html" class="active">Member Profile</a>
         </nav>
 
@@ -463,7 +604,10 @@
                           <span class="sc-meta-k">IEEE ID</span>
                           <span class="sc-meta-v" id="cardId">00000000</span>
                         </div>
-                        <div class="sc-badges-row" id="cardBadgesRow" aria-label="Earned badges"></div>
+                        <div class="sc-meta-right">
+                          <div class="sc-badges-row" id="cardBadgesRow" aria-label="Earned badges"></div>
+                          <div class="sc-qr" id="cardQr" role="img" aria-label="QR code to member profile"></div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -475,6 +619,7 @@
                 <button type="button" class="btn-primary" id="btnOpenEditor">Edit Character</button>
                 <button type="button" class="btn-secondary" id="btnDownloadCard">Download Card (PNG)</button>
                 <button type="button" class="btn-secondary" id="btnCopyId">Copy ID</button>
+                <button type="button" class="btn-secondary" id="btnShareLink">Share Link</button>
                 <button type="button" class="btn-secondary" id="btnSwitchId">Reset / Switch ID</button>
               </div>
             </div>
@@ -496,6 +641,34 @@
 
               <div class="badges-grid" id="badgesGrid"></div>
             </div>
+          </div>
+          <p class="profile-privacy-note">Scanning this card logs attendance for IEEE SIGHT officers only.</p>
+          <div class="issue-report-section">
+            <button type="button" class="btn-secondary" id="btnToggleIssueForm" aria-expanded="false" aria-controls="issueReportCard">Report an Issue</button>
+            <section class="issue-report-card" id="issueReportCard" aria-labelledby="issueReportTitle" hidden>
+              <h3 id="issueReportTitle">Report an Issue</h3>
+              <p>This report will be associated with IEEE ID <strong id="issueReporterId"></strong>.</p>
+              <form id="issueForm">
+                <input type="hidden" id="issueMemberId" />
+                <div class="form-group">
+                  <label for="issueType">Issue type</label>
+                  <select id="issueType" required>
+                    <option value="" selected disabled>Select an issue type</option>
+                    <option value="Missing attendance">Missing attendance</option>
+                    <option value="Incorrect badge">Incorrect badge</option>
+                    <option value="Profile/avatar error">Profile/avatar error</option>
+                    <option value="QR scan issue">QR scan issue</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="issueDetails">Details</label>
+                  <textarea id="issueDetails" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary" id="issueSubmitBtn">Submit Report</button>
+                <div class="claim-msg" id="issueMsg" role="status" aria-live="polite"></div>
+              </form>
+            </section>
           </div>
         </div>
 
@@ -524,7 +697,7 @@
           <a href="./index.html">Home</a>
           <a href="./news.html">News &amp; Events</a>
           <a href="./partnership.html">Partnerships</a>
-          <a href="./team.html">Team</a>
+          <a href="./team.html">About Us</a>
           <a href="./profile.html">Member Profile</a>
           <a href="./join.html">Join SIGHT</a>
           <a href="https://ieeeasu.org" target="_blank" rel="noopener noreferrer">IEEE ASU Student Branch</a>
@@ -549,6 +722,15 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let currentMember = null;
     let badgeCatalog = [];
+    let copyFeedbackTimeout;
+    let shareFeedbackTimeout;
+
+    function getShareUrl(id) {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.searchParams.set('id', String(id));
+      return url.href;
+    }
 
     const DEFAULT_AVATAR = {
       gender: 'female',
@@ -850,6 +1032,36 @@
       box.className = 'status-banner on' + (isError ? ' error' : '');
     }
 
+    function drawAvatarPlaceholder(canvasEl) {
+      const ctx = canvasEl.getContext('2d');
+      const px = (x, y, color, w = 1, h = 1) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x * 10, y * 10, w * 10, h * 10);
+      };
+
+      ctx.clearRect(0, 0, 200, 240);
+      ctx.fillStyle = '#042149';
+      ctx.fillRect(0, 0, 200, 240);
+      ctx.fillStyle = '#082d5e';
+      ctx.fillRect(0, 204, 200, 36);
+
+      px(8, 3, '#199AD6', 4, 1);
+      px(7, 4, '#199AD6', 6, 1);
+      px(6, 5, '#199AD6', 8, 3);
+      px(7, 8, '#199AD6', 6, 1);
+      px(9, 9, '#199AD6', 2, 1);
+      px(6, 10, '#0a346b', 8, 1);
+      px(5, 11, '#0a346b', 10, 1);
+      px(4, 12, '#082d5e', 12, 6);
+      px(5, 18, '#0a346b', 10, 1);
+      px(6, 19, '#199AD6', 8, 1);
+
+      ctx.fillStyle = '#b6cbe6';
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Click Edit Character', 100, 227);
+    }
+
     function hideStatus() {
       $('statusBanner').className = 'status-banner';
     }
@@ -859,12 +1071,24 @@
       $('cardMajor').textContent = currentMember.major || 'Applied Science Private University';
       $('cardRole').textContent = currentMember.role || 'SIGHT Member';
       $('cardId').textContent = currentMember.ieee_id;
+      $('issueMemberId').value = String(currentMember.ieee_id || '');
+      $('issueReporterId').textContent = String(currentMember.ieee_id || '');
+      $('lookupBtn').classList.remove('btn-primary');
+      $('lookupBtn').classList.add('btn-secondary');
+
+      const shareUrl = getShareUrl(currentMember.ieee_id);
+      renderSightQrCode($('cardQr'), shareUrl);
+      history.replaceState(null, '', shareUrl);
 
       const earnedSet = new Set(currentMember.badges || []);
       const unlockedBadges = badgeCatalog.filter(b => earnedSet.has(b.badge_id));
       $('badgesCountLabel').textContent = unlockedBadges.length + ' / ' + badgeCatalog.length + ' Unlocked';
 
-      drawAvatar($('cardAvatarCanvas'), avatar);
+      const hasSavedAvatar = currentMember.avatar &&
+        typeof currentMember.avatar === 'object' &&
+        Object.keys(currentMember.avatar).length > 0;
+      if (hasSavedAvatar) drawAvatar($('cardAvatarCanvas'), avatar);
+      else drawAvatarPlaceholder($('cardAvatarCanvas'));
 
       const miniRow = $('cardBadgesRow');
       miniRow.innerHTML = '';
@@ -1051,6 +1275,62 @@
       }
     });
 
+    $('btnToggleIssueForm').addEventListener('click', () => {
+      const isOpening = $('issueReportCard').hidden;
+      $('issueReportCard').hidden = !isOpening;
+      $('btnToggleIssueForm').setAttribute('aria-expanded', String(isOpening));
+      if (isOpening) $('issueType').focus();
+    });
+
+    $('issueForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const memberId = currentMember && String(currentMember.ieee_id || '').trim();
+      const issueType = $('issueType').value;
+      const details = $('issueDetails').value.trim();
+      if (!memberId) {
+        $('issueMsg').className = 'claim-msg err';
+        $('issueMsg').textContent = 'Load a member profile before submitting an issue report.';
+        return;
+      }
+      if (!issueType) {
+        $('issueMsg').className = 'claim-msg err';
+        $('issueMsg').textContent = 'Select an issue type.';
+        return;
+      }
+      if (!details) {
+        $('issueMsg').className = 'claim-msg err';
+        $('issueMsg').textContent = 'Add details about the issue before submitting.';
+        return;
+      }
+
+      $('issueSubmitBtn').disabled = true;
+      $('issueMsg').className = 'claim-msg';
+      $('issueMsg').textContent = 'Submitting your report...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'report_issue',
+            ieee_id: memberId,
+            issue_type: issueType,
+            details,
+            url: window.location.href
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'The report could not be submitted.');
+        $('issueForm').reset();
+        $('issueMemberId').value = memberId;
+        $('issueMsg').className = 'claim-msg ok';
+        $('issueMsg').textContent = 'Thanks. Your issue report has been sent to an officer.';
+      } catch (err) {
+        $('issueMsg').className = 'claim-msg err';
+        $('issueMsg').textContent = 'Could not submit the issue report: ' + err.message;
+      } finally {
+        $('issueSubmitBtn').disabled = false;
+      }
+    });
+
     $('verifyForm').addEventListener('submit', e => {
       e.preventDefault();
       const file = $('vFile').files[0];
@@ -1109,8 +1389,19 @@
       currentMember = null;
       badgeCatalog = [];
       avatar = { ...DEFAULT_AVATAR };
+      $('lookupBtn').classList.remove('btn-secondary');
+      $('lookupBtn').classList.add('btn-primary');
       $('profileView').classList.remove('on');
       $('editorView').classList.remove('on');
+      $('cardQr').replaceChildren();
+      $('issueReportCard').hidden = true;
+      $('btnToggleIssueForm').setAttribute('aria-expanded', 'false');
+      $('issueForm').reset();
+      $('issueMemberId').value = '';
+      $('issueReporterId').textContent = '';
+      $('issueMsg').className = 'claim-msg';
+      $('issueMsg').textContent = '';
+      history.replaceState(null, '', window.location.pathname);
       $('verifyForm').style.display = 'none';
       $('verifyForm').reset();
       $('lookupForm').reset();
@@ -1142,12 +1433,38 @@
           }
           if (!copied) throw new Error('Clipboard copy was unavailable.');
         }
-        $('claimMsg').className = 'claim-msg ok';
-        $('claimMsg').textContent = 'IEEE Member ID copied.';
+        const button = $('btnCopyId');
+        button.textContent = 'Copied!';
+        clearTimeout(copyFeedbackTimeout);
+        copyFeedbackTimeout = setTimeout(() => {
+          button.textContent = 'Copy ID';
+        }, 1500);
       } catch (err) {
         $('claimMsg').className = 'claim-msg err';
         $('claimMsg').textContent = 'Unable to copy the ID. Please copy it from your membership card.';
       }
+    });
+
+    $('btnShareLink').addEventListener('click', async () => {
+      if (!currentMember) return;
+      const button = $('btnShareLink');
+      const shareUrl = getShareUrl(currentMember.ieee_id);
+      clearTimeout(shareFeedbackTimeout);
+      button.textContent = 'Share Link';
+
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          throw new Error('Clipboard access is unavailable.');
+        }
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (err) {
+        if (window.prompt('Copy this profile link:', shareUrl) === null) return;
+      }
+
+      button.textContent = 'Link Copied!';
+      shareFeedbackTimeout = setTimeout(() => {
+        button.textContent = 'Share Link';
+      }, 1500);
     });
 
     $('btnSaveAvatar').addEventListener('click', async () => {
@@ -1176,7 +1493,32 @@
         return;
       }
       try {
-        const canvas = await html2canvas($('sight-card'), { scale: 2, backgroundColor: null });
+        const canvas = await html2canvas($('sight-card'), {
+          scale: 2,
+          backgroundColor: null,
+          onclone: clonedDocument => {
+            const clonedCard = clonedDocument.getElementById('sight-card');
+            const clonedBody = clonedCard && clonedCard.querySelector('.sc-body');
+            if (!clonedCard || !clonedBody) return;
+            const clonedInfo = clonedBody.querySelector('.sc-info');
+            const clonedMetaRight = clonedBody.querySelector('.sc-meta-right');
+            const clonedQr = clonedBody.querySelector('.sc-qr');
+            clonedCard.style.width = '540px';
+            clonedBody.style.flexDirection = 'row';
+            clonedBody.style.alignItems = 'center';
+            clonedBody.style.padding = '22px 148px 22px 22px';
+            if (clonedInfo) {
+              clonedInfo.style.width = 'auto';
+              clonedInfo.style.flex = '1 1 0';
+            }
+            if (clonedMetaRight) clonedMetaRight.style.right = '22px';
+            if (clonedQr) {
+              clonedQr.style.flex = '0 0 112px';
+              clonedQr.style.width = '112px';
+              clonedQr.style.height = '112px';
+            }
+          }
+        });
         const a = document.createElement('a');
         const safe = (currentMember.name || 'member').replace(/[^a-zA-Z0-9_-]+/g, '-');
         a.download = 'IEEE-SIGHT-ASU-' + safe + '.png';
@@ -1187,6 +1529,13 @@
         $('claimMsg').textContent = 'Could not create the membership card image. Please try again.';
       }
     });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const id = new URLSearchParams(window.location.search).get('id');
+      if (!id) return;
+      $('ieeeIdInput').value = id;
+      loadMember(id);
+    }, { once: true });
   })();
   </script>
 </body>

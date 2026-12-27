@@ -67,25 +67,25 @@ function play() {
       y: () => gsap.utils.random(-90, 90),
       scale: 0, transformOrigin: '50% 50%'
     },
-    { scale: 1, duration: 0.45, stagger: 0.07, ease: 'back.out(2)' });
+    { scale: 1, duration: 0.189, stagger: 0.0294, ease: 'back.out(2)' });
 
   COLORS.forEach((color, i) => {
-    const at = 0.9 + i * 0.55;
+    const at = 0.378 + i * 0.231;
     const nodes = document.querySelectorAll(`.globe-node[fill="${color}"]`);
     const arcs = document.querySelectorAll(`.globe-layer[data-color="${color}"]`);
-    tl.to(nodes, { x: 0, y: 0, duration: 0.7, ease: 'power3.inOut' }, at)
-      .to(arcs, { '--p': '360deg', duration: 0.8, ease: 'power2.inOut' }, at + 0.55);
+    tl.to(nodes, { x: 0, y: 0, duration: 0.294, ease: 'power3.inOut' }, at)
+      .to(arcs, { '--p': '360deg', duration: 0.336, ease: 'power2.inOut' }, at + 0.231);
   });
 
 
-  tl.to(globe, { x: 0, y: 0, scale: 1, duration: 0.75, ease: 'power3.inOut' }, '+=0.25')
-    .to('.anim-text', { opacity: 1, y: 0, duration: 0.5, stagger: 0.09 }, '-=0.35')
+  tl.to(globe, { x: 0, y: 0, scale: 1, duration: 0.315, ease: 'power3.inOut' }, '+=0.105')
+    .to('.anim-text', { opacity: 1, y: 0, duration: 0.21, stagger: 0.0378 }, '-=0.147')
     .to('.anim-banner', {
       opacity: 1,
       clipPath: 'inset(0 0% 0 0)',
-      duration: 0.55
-    }, '-=0.3')
-    .add(exit, '+=0.5');
+      duration: 0.231
+    }, '-=0.126')
+    .add(exit, '+=0.21');
 }
 
 
@@ -95,9 +95,9 @@ function exit() {
 
   if (MODE === 'fade') {
     tl = gsap.timeline()
-      .to([logo, backdrop], { opacity: 0, duration: 0.5 })
+      .to([logo, backdrop], { opacity: 0, duration: 0.4 })
       .add(() => { hide(); dockInHero(); })
-      .to([site, logo], { opacity: 1, duration: 0.6 });
+      .to([site, logo], { opacity: 1, duration: 0.5 });
     return;
   }
 
@@ -113,14 +113,14 @@ function exit() {
         hide();
       }
     })
-      .to(['.anim-text', '.anim-banner'], { opacity: 0, duration: 0.3 })
+      .to(['.anim-text', '.anim-banner'], { opacity: 0, duration: 0.25 })
       .to(globe, {
         x: to.left + to.width / 2 - (from.left + from.width / 2),
         y: to.top + to.height / 2 - (from.top + from.height / 2),
         scale: to.width / from.width,
-        duration: 0.95, ease: 'power3.inOut'
+        duration: 0.7, ease: 'power3.inOut'
       }, 0.15)
-      .to([backdrop, site], { opacity: (i) => i, duration: 0.75 }, 0.3);
+      .to([backdrop, site], { opacity: (i) => i, duration: 0.55 }, 0.25);
     return;
   }
 
@@ -131,10 +131,10 @@ function exit() {
     .to(logo, {
       x: to.left + to.width / 2 - (from.left + from.width / 2),
       y: to.top + to.height / 2 - (from.top + from.height / 2),
-      scale: s, duration: 0.95, ease: 'power3.inOut'
+      scale: s, duration: 0.65, ease: 'power3.inOut'
     }, 0)
-    .to(backdrop, { opacity: 0, duration: 0.75 }, 0.15)
-    .to(site, { opacity: 1, duration: 0.75 }, 0.2);
+    .to(backdrop, { opacity: 0, duration: 0.5 }, 0.1)
+    .to(site, { opacity: 1, duration: 0.5 }, 0.15);
 }
 
 window.addEventListener('resize', () => {

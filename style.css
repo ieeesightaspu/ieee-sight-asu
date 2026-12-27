@@ -25,6 +25,11 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+main {
+  min-width: 0;
+  max-width: 100%;
+}
+
 #splash-backdrop {
   position: fixed;
   inset: 0;
@@ -1036,7 +1041,7 @@ body.subpage #main-site {
   .news-grid,
   .join-layout,
   .form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero {
@@ -1058,17 +1063,18 @@ body.subpage #main-site {
   }
 
   .pillars-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .collage-main,
   .collage-side {
     height: auto;
+    min-width: 0;
   }
 
   .collage-grid.workshop-grid,
   .collage-grid.booth-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .collage-video-slot {
@@ -1081,6 +1087,14 @@ body.subpage #main-site {
   .header-inner {
     position: relative;
     padding: 12px 16px;
+  }
+
+  .nav-actions {
+    flex: 0 0 auto;
+  }
+
+  .nav-toggle {
+    flex: 0 0 42px;
   }
 
   .nav-links {
@@ -1098,6 +1112,9 @@ body.subpage #main-site {
     border: 1px solid var(--border-subtle);
     border-radius: 8px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    max-height: 70vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .site-header.menu-open .nav-links {
@@ -1105,6 +1122,9 @@ body.subpage #main-site {
   }
 
   .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     padding: 12px;
     border-bottom: 0;
     border-radius: 5px;
@@ -1432,18 +1452,6 @@ body.subpage #main-site {
   }
 }
 
-@media (max-width: 600px) {
-  .team-grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 340px;
-  }
-
-  .team-group-photo img {
-    height: 260px;
-  }
-}
-
-
 /* ===== Professional pass: flat surfaces, small radii, no decoration ===== */
 .hero-left-slot, .collage-carousel, .partner-box, .form-card, .partnership-aside,
 .team-card, .news-card, .pillar-card, .dash-card, .auth-box { border-radius: 6px; box-shadow: none; }
@@ -1514,6 +1522,204 @@ body.subpage #main-site {
     align-items: flex-start;
     flex-direction: column;
     padding: 18px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  main > *,
+  main .section > *,
+  .hero > *,
+  .partnership-layout > *,
+  .collage-grid > *,
+  .news-grid > *,
+  .team-grid > *,
+  .profile-layout > *,
+  .editor-layout > *,
+  .dash-grid > * {
+    min-width: 0;
+  }
+
+  .section {
+    padding: 40px 16px;
+  }
+
+  .header-inner {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .nav-links {
+    left: 12px;
+    right: 12px;
+  }
+
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .nav-actions .btn-primary {
+    min-height: 44px;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px 16px 40px;
+  }
+
+  .hero-left-slot {
+    min-height: 220px;
+    padding: 20px;
+  }
+
+  .hero-title {
+    font-size: clamp(28px, 8vw, 36px);
+    overflow-wrap: anywhere;
+  }
+
+  .hero-description {
+    overflow-wrap: anywhere;
+  }
+
+  .hero-cta-group > a,
+  .collage-caption .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .section-header-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .carousel-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pillars-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .pillar-card {
+    padding: 20px;
+  }
+
+  .collage-carousel {
+    padding: 14px;
+  }
+
+  .collage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .collage-main img,
+  .collage-side > img {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .workshop-photo-frame,
+  .booth-photo-frame,
+  .ieeeday-photo-frame {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .workshop-grid .collage-side .workshop-photo-frame img,
+  .booth-grid .collage-side .booth-photo-frame img,
+  .collage-side .ieeeday-photo-frame img {
+    transform: none;
+  }
+
+  .collage-video-slot {
+    max-width: 240px;
+  }
+
+  .collage-caption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .collage-caption > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .collage-caption h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  .form-group textarea {
+    min-height: 104px;
+  }
+
+  .form-card button,
+  .card-actions button,
+  .editor-preview-actions button {
+    min-height: 44px;
+  }
+
+  .partnership-aside {
+    padding: 20px;
+  }
+
+  .partnership-options li {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .partnership-options li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-nav {
+    gap: 4px 12px;
+  }
+
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .footer-brand {
+    overflow-wrap: anywhere;
+  }
+
+  .team-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+
+  .team-group-photo img {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .news-img-wrap {
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 }
 
