@@ -1,7 +1,3 @@
-# About us
-# Mobile Optimization
-# increase speed of animation
-
 ## Apps Script backend guidance
 
 The deployed Apps Script endpoint must implement these contracts for the attendance and issue panels:
