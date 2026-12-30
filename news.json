@@ -6,7 +6,7 @@
     "category": "Workshop",
     "accent": "#199AD6",
     "location": "Hall 1B11 (tentative)",
-    "image": "./assets/workshop-photo.jpeg",
+    "layout": "banner",
     "subtitle": "What happens when software works exactly as designed, yet fails the people it was built for?",
     "speaker": "Osama Momani",
     "speakerTitle": "Senior Manager Software Development at Expedia Group",

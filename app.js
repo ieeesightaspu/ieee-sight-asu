@@ -125,12 +125,15 @@ if (newsGrid) {
 
   function renderNews(items) {
     newsGrid.innerHTML = items.map((item) => `
-      <article class="news-card">
-        <div class="news-img-wrap">
-          <img src="${item.image}" alt="${item.title}" loading="lazy" />
-          <span class="news-badge" style="background: ${item.accent || '#199AD6'};">${item.category}</span>
-        </div>
+      <article class="news-card${item.layout === 'banner' ? ' news-card-banner' : ''}">
+        ${item.image ? `
+          <div class="news-img-wrap">
+            <img src="${item.image}" alt="${item.title}" loading="lazy" />
+            <span class="news-badge" style="background: ${item.accent || '#199AD6'};">${item.category}</span>
+          </div>
+        ` : ''}
         <div class="news-body">
+          ${!item.image ? `<span class="news-badge news-badge-inline" style="background: ${item.accent || '#199AD6'};">${item.category}</span>` : ''}
           <div class="news-meta">${item.date} • ${item.location}</div>
           <h3>${item.title}</h3>
           ${item.subtitle ? `<p class="news-subtitle">${item.subtitle}</p>` : ''}
@@ -140,7 +143,7 @@ if (newsGrid) {
               ${item.speakerUrl ? ` — <a href="${item.speakerUrl}" target="_blank" rel="noopener noreferrer">LinkedIn</a>` : ''}
             </p>
           ` : ''}
-          <p>${item.summary}</p>
+          <p${item.layout === 'banner' ? ' class="news-description"' : ''}>${item.summary}</p>
           ${item.highlights?.length ? `
             <ul class="news-highlights">
               ${item.highlights.map((h) => `<li>${h}</li>`).join('')}
