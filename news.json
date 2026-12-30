@@ -1,13 +1,28 @@
 [
   {
+    "id": "using-ai-wrong-things-2026",
+    "title": "Are You Learning the Wrong Things?",
+    "date": "Wednesday, December 23",
+    "category": "Workshop",
+    "accent": "#199AD6",
+    "location": "FINC Hall — Faculty of IT, Applied Science Private University",
+    "image": "./assets/using-ai-photo.jpeg",
+    "summary": "IEEE SIGHT hosted Muhammad Noor Abu Khalif for a workshop on using AI effectively as an engineer, building practical skills, and creating solutions that matter.",
+    "highlights": [
+      "Using AI like an engineer",
+      "Building practical skills and solutions",
+      "FINC Hall workshop from 1:00–2:00 PM"
+    ]
+  },
+  {
     "id": "open-source-social-impact-2026",
     "title": "Workshop recap: Open Source for Social Impact",
     "date": "November 24",
     "category": "Workshop",
     "accent": "#199AD6",
-    "location": "FINC Hall — Faculty of IT, ASU",
+    "location": "FINC Hall — Faculty of IT, Applied Science Private University",
     "image": "./assets/workshop-photo.jpeg",
-    "summary": "Organized by IEEE SIGHT at ASU with the Faculty of IT. Guest speaker Mo Mansour, a Product Engineer at the Jordan Open Source Association, talked about human-centered technology, open source for social impact and AI for good.",
+    "summary": "Organized by IEEE SIGHT at Applied Science Private University with the Faculty of IT. Guest speaker Mo Mansour, a Product Engineer at the Jordan Open Source Association, talked about human-centered technology, open source for social impact and AI for good.",
     "highlights": [
       "Community Service Point accredited",
       "Guest mentorship from JOSA",
@@ -20,7 +35,7 @@
     "date": "November",
     "category": "Booth",
     "accent": "#F48120",
-    "location": "Faculty of Information Technology, ASU",
+    "location": "Faculty of Information Technology, Applied Science Private University",
     "image": "./assets/it-booth-group-photo.jpeg",
     "summary": "After IEEE Day, we ran booths at the Faculty of IT. Students tried laptop demos, picked up stickers and partner vouchers, and signed up as volunteers on the spot.",
     "highlights": [
@@ -37,9 +52,9 @@
     "accent": "#E61E4D",
     "location": "Applied Science Private University",
     "image": "./assets/ieeeday-booth.jpeg",
-    "summary": "IEEE SIGHT first appeared on campus at IEEE Day, together with the IEEE ASU Student Branch.",
+    "summary": "IEEE SIGHT first appeared on campus at IEEE Day, together with the IEEE Applied Science Private University Student Branch.",
     "highlights": [
-      "Part of IEEE ASU Student Branch",
+      "Part of IEEE Applied Science Private University Student Branch",
       "First campus event and founding team launch"
     ]
   }

@@ -863,6 +863,7 @@ body.subpage #main-site {
   object-fit: cover;
 }
 
+
 .news-badge {
   position: absolute;
   top: 12px;
@@ -1407,6 +1408,72 @@ body.subpage #main-site {
   border-top: 1px solid var(--border-subtle);
 }
 
+.team-feature {
+  padding-bottom: 28px;
+}
+
+.team-feature-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.team-feature-heading h2 {
+  margin-top: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(26px, 3.5vw, 38px);
+  line-height: 1.15;
+}
+
+.team-feature-photo {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  min-height: 420px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--navy-mid);
+}
+
+.team-feature-photo img {
+  display: block;
+  width: 100%;
+  height: 520px;
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.team-feature-photo figcaption {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  max-width: 340px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(10, 25, 47, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.team-feature-photo figcaption span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--white);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.team-feature-photo figcaption p {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
 .team-group-photo {
   max-width: 860px;
   margin: 0 auto;
@@ -1436,6 +1503,16 @@ body.subpage #main-site {
     gap: 28px;
   }
 
+  .team-feature-heading {
+    align-items: flex-start;
+  }
+
+  .team-feature-photo,
+  .team-feature-photo img {
+    min-height: 320px;
+    height: 420px;
+  }
+
   .team-section-head {
     flex-direction: column;
     align-items: flex-start;
@@ -1449,6 +1526,29 @@ body.subpage #main-site {
 
   .team-group-photo img {
     height: 360px;
+  }
+}
+
+@media (max-width: 600px) {
+  .team-feature-heading {
+    flex-direction: column;
+  }
+
+  .team-feature-photo,
+  .team-feature-photo img {
+    min-height: 280px;
+    height: 340px;
+  }
+
+  .team-feature-photo img {
+    object-position: 58% center;
+  }
+
+  .team-feature-photo figcaption {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    max-width: none;
   }
 }
 

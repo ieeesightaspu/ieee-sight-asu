@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Member Profile &amp; Badges — IEEE SIGHT ASU</title>
+  <title>Member Profile &amp; Badges — IEEE SIGHT Applied Science Private University</title>
   <meta name="description" content="View IEEE SIGHT member badges, verify membership, customize your profile character, and manage your membership card." />
   <link rel="icon" type="image/jpeg" href="./assets/favicon.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -520,7 +520,7 @@
         <a href="./index.html" class="nav-brand">
           <div class="nav-brand-badge"><span class="blue">IEEE</span> SIGHT</div>
           <div class="nav-brand-divider"></div>
-          <span class="nav-brand-branch">IEEE ASU Student Branch</span>
+          <span class="nav-brand-branch">IEEE Applied Science Private University Student Branch</span>
         </a>
 
         <nav class="nav-links" id="primary-navigation">
@@ -589,7 +589,7 @@
                 <div id="sight-card">
                   <div class="sc-head">
                     <div class="sc-brand"><span>IEEE</span> SIGHT</div>
-                    <div class="sc-branch">ASU Student Branch</div>
+                    <div class="sc-branch">Applied Science Private University Student Branch</div>
                   </div>
                   <div class="sc-body">
                     <div class="sc-avatar-box">
@@ -692,7 +692,7 @@
     </main>
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <p class="footer-brand">IEEE SIGHT ASU — Applied Science Private University</p>
+        <p class="footer-brand">IEEE SIGHT — Applied Science Private University</p>
         <nav class="footer-nav" aria-label="Footer navigation">
           <a href="./index.html">Home</a>
           <a href="./news.html">News &amp; Events</a>
@@ -700,7 +700,7 @@
           <a href="./team.html">About Us</a>
           <a href="./profile.html">Member Profile</a>
           <a href="./join.html">Join SIGHT</a>
-          <a href="https://ieeeasu.org" target="_blank" rel="noopener noreferrer">IEEE ASU Student Branch</a>
+          <a href="https://ieeeasu.org" target="_blank" rel="noopener noreferrer">IEEE Applied Science Private University Student Branch</a>
           <a class="footer-instagram" href="https://www.instagram.com/ieee.sight.asu/" target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="3.25" />
@@ -1214,7 +1214,7 @@
           if (data.error === 'PENDING_REVIEW') {
             showStatus('Your verification screenshot for IEEE ID <strong>' + esc(id) + '</strong> is currently under review. Check back once an officer approves it.', false);
           } else if (data.error === 'REJECTED') {
-            showStatus('Verification for IEEE ID <strong>' + esc(id) + '</strong> was not approved. Please contact an IEEE SIGHT ASU officer if this is a mistake.', true);
+            showStatus('Verification for IEEE ID <strong>' + esc(id) + '</strong> was not approved. Please contact an IEEE SIGHT Applied Science Private University officer if this is a mistake.', true);
           } else if (data.error === 'NOT_FOUND') {
             showStatus('IEEE ID <strong>' + esc(id) + '</strong> is not verified yet. Upload a screenshot of your IEEE SIGHT membership below to request access.', false);
             $('verifyForm').dataset.id = id;
@@ -1521,7 +1521,7 @@
         });
         const a = document.createElement('a');
         const safe = (currentMember.name || 'member').replace(/[^a-zA-Z0-9_-]+/g, '-');
-        a.download = 'IEEE-SIGHT-ASU-' + safe + '.png';
+        a.download = 'IEEE-SIGHT-Applied-Science-Private-University-' + safe + '.png';
         a.href = canvas.toDataURL('image/png');
         a.click();
       } catch (err) {
