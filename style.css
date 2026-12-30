@@ -902,6 +902,51 @@ body.subpage #main-site {
   color: var(--text-muted);
 }
 
+.news-body .news-subtitle {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.news-speaker a {
+  color: #6bc6f0;
+}
+
+.news-registration {
+  margin-top: 8px;
+}
+
+.news-registration > summary {
+  display: inline-flex;
+  justify-content: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.news-registration > summary::-webkit-details-marker {
+  display: none;
+}
+
+.news-registration[open] > summary {
+  margin-bottom: 14px;
+}
+
+.news-registration-form {
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.news-registration-form .form-group {
+  margin-top: 12px;
+}
+
+.news-registration-form input {
+  width: 100%;
+}
+
+.news-registration-form button {
+  margin-top: 4px;
+}
+
 .news-highlights {
   margin-top: auto;
   padding-top: 10px;

@@ -1,5 +1,20 @@
 [
   {
+    "id": "it-works-does-it-2027",
+    "title": "It Works. Does It? — Every line of code reaches someone",
+    "date": "Wednesday, January 6, 2027 · 2:00–3:00 PM",
+    "category": "Workshop",
+    "accent": "#199AD6",
+    "location": "Hall 1B11 (tentative)",
+    "image": "./assets/workshop-photo.jpeg",
+    "subtitle": "What happens when software works exactly as designed, yet fails the people it was built for?",
+    "speaker": "Osama Momani",
+    "speakerTitle": "Senior Manager Software Development at Expedia Group",
+    "speakerUrl": "https://www.linkedin.com/in/osama-momani-a85a1423",
+    "summary": "In this interactive session, Osama Momani takes students on a journey through real-world software engineering challenges inspired by his experience in logistics, banking, fintech and global travel. Through live simulations and audience-driven decisions, students will discover how seemingly small engineering choices can have significant consequences on people's lives.",
+    "registration": true
+  },
+  {
     "id": "using-ai-wrong-things-2026",
     "title": "Are You Learning the Wrong Things?",
     "date": "Wednesday, December 23",

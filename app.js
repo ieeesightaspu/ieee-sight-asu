@@ -133,11 +133,47 @@ if (newsGrid) {
         <div class="news-body">
           <div class="news-meta">${item.date} • ${item.location}</div>
           <h3>${item.title}</h3>
+          ${item.subtitle ? `<p class="news-subtitle">${item.subtitle}</p>` : ''}
+          ${item.speaker ? `
+            <p class="news-speaker">
+              Speaker: ${item.speaker}${item.speakerTitle ? ` (${item.speakerTitle})` : ''}
+              ${item.speakerUrl ? ` — <a href="${item.speakerUrl}" target="_blank" rel="noopener noreferrer">LinkedIn</a>` : ''}
+            </p>
+          ` : ''}
           <p>${item.summary}</p>
           ${item.highlights?.length ? `
             <ul class="news-highlights">
               ${item.highlights.map((h) => `<li>${h}</li>`).join('')}
             </ul>
+          ` : ''}
+          ${item.registration ? `
+            <details class="news-registration">
+              <summary class="btn-primary">Register Now</summary>
+              <form class="news-registration-form" novalidate>
+                <div class="form-group">
+                  <label for="workshopFullName">Full Name</label>
+                  <input id="workshopFullName" name="entry.1742837733" type="text" autocomplete="name" required />
+                </div>
+                <div class="form-group">
+                  <label for="workshopEmail">Email Address</label>
+                  <input id="workshopEmail" name="entry.1052233405" type="email" autocomplete="email" required />
+                </div>
+                <div class="form-group">
+                  <label for="workshopPhone">Phone Number</label>
+                  <input id="workshopPhone" name="entry.617368768" type="tel" autocomplete="tel" required />
+                </div>
+                <div class="form-group">
+                  <label for="workshopUniversity">University / Major</label>
+                  <input id="workshopUniversity" name="entry.47162079" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label for="workshopIeeeId">IEEE ID (optional)</label>
+                  <input id="workshopIeeeId" name="entry.502242801" type="text" />
+                </div>
+                <button type="submit" class="btn-primary">Submit Registration</button>
+                <p class="msg-line" role="status" aria-live="polite"></p>
+              </form>
+            </details>
           ` : ''}
         </div>
       </article>
@@ -161,6 +197,32 @@ if (newsGrid) {
       const filter = btn.dataset.filter;
       renderNews(filter === 'all' ? allNews : allNews.filter((n) => n.category === filter));
     });
+  });
+
+  newsGrid.addEventListener('submit', async (event) => {
+    const form = event.target.closest('.news-registration-form');
+    if (!form) return;
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    const message = form.querySelector('[role="status"]');
+    const formData = new FormData(form);
+    const formResponseUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSewe7-5CjY19abn-RhWVnx93gHh64-UXmsCMGSeF6L9nlt3Gg/formResponse';
+    submitButton.disabled = true;
+    message.className = 'msg-line';
+    message.textContent = 'Sending your registration...';
+    try {
+      await fetch(formResponseUrl, { method: 'POST', mode: 'no-cors', body: formData });
+      form.reset();
+      message.className = 'msg-line ok';
+      message.textContent = 'Thanks for registering! We look forward to seeing you there.';
+    } catch {
+      message.className = 'msg-line err';
+      message.textContent = 'We could not send your registration. Please try again.';
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 }
 
