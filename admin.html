@@ -232,6 +232,107 @@
       color: var(--text-muted);
       font-size: 12px;
     }
+    .join-status-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .join-status-filter[aria-pressed="true"] {
+      color: var(--white);
+      background: rgba(25, 154, 214, 0.14);
+      border-color: var(--sight-blue);
+    }
+    .join-status-filter {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .join-status-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: var(--navy-mid);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .join-status-badge.status-contacted {
+      border-color: var(--sight-blue);
+      background: rgba(25, 154, 214, 0.14);
+      color: #6bc6f0;
+    }
+    .join-status-badge.status-member {
+      border-color: #147a4c;
+      background: rgba(20, 122, 76, 0.16);
+      color: #6be89e;
+    }
+    .join-status-badge.status-declined {
+      border-color: rgba(230, 30, 77, 0.45);
+      background: rgba(230, 30, 77, 0.16);
+      color: #ff7597;
+    }
+    .join-status-control {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .join-status-control label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .join-status-control select {
+      min-width: 220px;
+      max-width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--navy-deep);
+      color: var(--white);
+      font: inherit;
+      font-size: 13px;
+    }
+    .join-member-confirm {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--navy-mid);
+    }
+    .join-member-confirm[hidden] { display: none; }
+    .join-member-confirm label {
+      flex: 1 1 240px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .join-member-confirm input {
+      width: 100%;
+      margin-top: 5px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--navy-deep);
+      color: var(--white);
+      font: inherit;
+      font-size: 14px;
+    }
+    .join-member-confirm button { min-height: 40px; }
     .request-details {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -487,6 +588,24 @@
       }
       .request-card {
         padding: 14px;
+      }
+      .join-status-filter,
+      .join-status-control select {
+        min-height: 44px;
+      }
+      .join-status-control select {
+        width: 100%;
+        min-width: 0;
+      }
+      .join-member-confirm {
+        align-items: stretch;
+      }
+      .join-member-confirm label {
+        flex-basis: 100%;
+      }
+      .join-member-confirm button {
+        flex: 1 1 100%;
+        min-height: 44px;
       }
       .request-details {
         grid-template-columns: minmax(0, 1fr);
@@ -782,6 +901,14 @@
             <div class="dash-grid">
               <div class="dash-card">
                 <h3>Join Requests</h3>
+                <div class="join-status-filters" role="group" aria-label="Filter join requests by status">
+                  <button type="button" class="dash-tab join-status-filter" data-join-filter="all" aria-pressed="true">All <span class="dash-tab-count">0</span></button>
+                  <button type="button" class="dash-tab join-status-filter" data-join-filter="New" aria-pressed="false">New <span class="dash-tab-count">0</span></button>
+                  <button type="button" class="dash-tab join-status-filter" data-join-filter="Contacted" aria-pressed="false">Contacted <span class="dash-tab-count">0</span></button>
+                  <button type="button" class="dash-tab join-status-filter" data-join-filter="Now a member" aria-pressed="false">Now a member <span class="dash-tab-count">0</span></button>
+                  <button type="button" class="dash-tab join-status-filter" data-join-filter="Doesn't want to be a member" aria-pressed="false">Doesn't want to be a member <span class="dash-tab-count">0</span></button>
+                </div>
+                <div class="msg-line" id="joinRequestsMsg" role="status" aria-live="polite"></div>
                 <div class="request-list" id="joinRequestList"></div>
               </div>
               <div class="dash-card">
@@ -809,7 +936,10 @@
       { button: 'tabIssues', panel: 'panelIssues' },
       { button: 'tabRequests', panel: 'panelRequests' }
     ];
+    const joinRequestStatuses = ['New', 'Contacted', 'Now a member', "Doesn't want to be a member"];
     let passcode = '';
+    let joinRequestRows = [];
+    let activeJoinStatusFilter = 'all';
     let approvedMembers = [];
     let hasApprovedMembers = false;
     let qrScanner = null;
@@ -1576,15 +1706,47 @@
       return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
     }
 
-    function renderJoinRequests(requests) {
+    function getJoinRequestStatus(item) {
+      return String(item.status || 'New').trim() || 'New';
+    }
+
+    function getJoinStatusClass(status) {
+      if (status === 'Contacted') return 'status-contacted';
+      if (status === 'Now a member') return 'status-member';
+      if (status === "Doesn't want to be a member") return 'status-declined';
+      return 'status-new';
+    }
+
+    function renderJoinRequestFilters() {
+      document.querySelectorAll('.join-status-filter').forEach(button => {
+        const filter = button.dataset.joinFilter;
+        const count = filter === 'all'
+          ? joinRequestRows.length
+          : joinRequestRows.filter(item => getJoinRequestStatus(item) === filter).length;
+        button.setAttribute('aria-pressed', String(activeJoinStatusFilter === filter));
+        button.querySelector('.dash-tab-count').textContent = String(count);
+      });
+    }
+
+    function renderJoinRequests() {
       const list = $('joinRequestList');
       list.replaceChildren();
+      renderJoinRequestFilters();
+      const requests = activeJoinStatusFilter === 'all'
+        ? joinRequestRows
+        : joinRequestRows.filter(item => getJoinRequestStatus(item) === activeJoinStatusFilter);
       if (!requests.length) {
-        list.innerHTML = '<p class="request-empty">No join requests.</p>';
+        const message = document.createElement('p');
+        message.className = 'request-empty';
+        message.textContent = activeJoinStatusFilter === 'all'
+          ? 'No join requests.'
+          : 'No join requests with this status.';
+        list.appendChild(message);
         return;
       }
 
       requests.forEach(item => {
+        const status = getJoinRequestStatus(item);
         const email = item.email || '';
         const ieeeId = item.ieee_id || item.ieeeId || '';
         const row = document.createElement('article');
@@ -1593,6 +1755,7 @@
           <div class="request-card-header">
             <strong>${esc(item.name)}</strong>
             <span class="request-date">${esc(formatLocalDateTime(item.timestamp))}</span>
+            <span class="join-status-badge ${getJoinStatusClass(status)}">${esc(status)}</span>
           </div>
           <dl class="request-details">
             <div><dt>Major</dt><dd>${esc(item.major)}</dd></div>
@@ -1603,9 +1766,127 @@
             <div><dt>WhatsApp</dt><dd>${esc(item.phone)}</dd></div>
             <div><dt>Why join</dt><dd>${esc(item.motivation || item.notes || item.message) || '—'}</dd></div>
           </dl>
+          <div class="join-status-control">
+            <label>Status
+              <select aria-label="Status for ${esc(item.name)}">
+                ${joinRequestStatuses.map(option => `<option value="${esc(option)}"${option === status ? ' selected' : ''}>${esc(option)}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <div class="join-member-confirm" hidden>
+            <label>New IEEE Member ID
+              <input type="text" inputmode="numeric" pattern="\\d{6,12}" placeholder="IEEE Member ID (6–12 digits)" />
+            </label>
+            <button type="button" class="btn-primary">Confirm &amp; Add</button>
+            <button type="button" class="btn-secondary">Cancel</button>
+          </div>
         `;
+        const select = row.querySelector('.join-status-control select');
+        const confirmation = row.querySelector('.join-member-confirm');
+        const ieeeIdInput = confirmation.querySelector('input');
+        select.dataset.previousStatus = status;
+        select.addEventListener('change', () => {
+          handleJoinRequestStatusChange(item, select, confirmation, ieeeIdInput);
+        });
+        confirmation.querySelector('.btn-primary').addEventListener('click', () => {
+          confirmJoinRequestMember(item, select, confirmation, ieeeIdInput);
+        });
+        confirmation.querySelector('.btn-secondary').addEventListener('click', () => {
+          select.value = select.dataset.previousStatus || getJoinRequestStatus(item);
+          ieeeIdInput.value = '';
+          confirmation.hidden = true;
+        });
         list.appendChild(row);
       });
+    }
+
+    function handleJoinRequestStatusChange(item, select, confirmation, ieeeIdInput) {
+      const previousStatus = getJoinRequestStatus(item);
+      const newStatus = select.value;
+      if (newStatus === 'Now a member' && previousStatus !== 'Now a member') {
+        confirmation.hidden = false;
+        ieeeIdInput.focus();
+        return;
+      }
+      confirmation.hidden = true;
+      saveJoinRequestStatus(item, select, newStatus, previousStatus, confirmation, ieeeIdInput);
+    }
+
+    async function confirmJoinRequestMember(item, select, confirmation, ieeeIdInput) {
+      const ieeeId = ieeeIdInput.value.trim();
+      if (!/^\d{6,12}$/.test(ieeeId)) {
+        $('joinRequestsMsg').className = 'msg-line err';
+        $('joinRequestsMsg').textContent = 'Enter a valid IEEE Member ID (6–12 digits).';
+        ieeeIdInput.focus();
+        return;
+      }
+      await saveJoinRequestStatus(
+        item,
+        select,
+        'Now a member',
+        getJoinRequestStatus(item),
+        confirmation,
+        ieeeIdInput,
+        ieeeId
+      );
+    }
+
+    async function saveJoinRequestStatus(item, select, newStatus, previousStatus, confirmation, ieeeIdInput, ieeeId) {
+      select.disabled = true;
+      const confirmationControls = confirmation.querySelectorAll('input, button');
+      confirmationControls.forEach(control => {
+        control.disabled = true;
+      });
+      $('joinRequestsMsg').className = 'msg-line';
+      $('joinRequestsMsg').textContent = 'Updating status...';
+      let response;
+      try {
+        const payload = {
+          action: 'admin_join_status',
+          passcode,
+          row: item.row,
+          timestamp: item.timestamp,
+          asu_id: item.asu_id,
+          name: item.name,
+          status: newStatus
+        };
+        if (ieeeId) payload.ieee_id = ieeeId;
+        response = await postApi(payload);
+        if (!response.ok) throw new Error(response.error || 'The server rejected the status update.');
+      } catch (error) {
+        select.value = previousStatus;
+        select.dataset.previousStatus = previousStatus;
+        select.disabled = false;
+        confirmationControls.forEach(control => {
+          control.disabled = false;
+        });
+        $('joinRequestsMsg').className = 'msg-line err';
+        $('joinRequestsMsg').textContent = 'Could not update status: ' + error.message;
+        return;
+      }
+
+      item.status = newStatus;
+      confirmation.hidden = true;
+      renderJoinRequests();
+      if (newStatus === 'Now a member') {
+        try {
+          const refreshed = await loadDashboard();
+          if (!refreshed.ok) throw new Error(refreshed.error || 'Dashboard refresh failed.');
+        } catch (error) {
+          $('joinRequestsMsg').className = 'msg-line err';
+          $('joinRequestsMsg').textContent = 'Member added, but dashboard refresh failed: ' + error.message;
+          return;
+        }
+      }
+      const memberMessages = {
+        added: 'Added to Members and marked as a member.',
+        approved_existing: 'Existing member approved and marked as a member.',
+        already_approved: 'Member was already approved.'
+      };
+      $('joinRequestsMsg').className = 'msg-line ok';
+      $('joinRequestsMsg').textContent = newStatus === 'Now a member'
+        ? memberMessages[response.member_action] || 'Join request status updated.'
+        : 'Status updated.';
     }
 
     function renderPartnershipRequests(requests) {
@@ -1706,6 +1987,7 @@
       $('statApproved').textContent = data.approvedCount;
       const joinRequests = Array.isArray(data.joinRequests) ? data.joinRequests : [];
       const partnershipRequests = Array.isArray(data.partnershipRequests) ? data.partnershipRequests : [];
+      joinRequestRows = joinRequests;
       workshops = Array.isArray(data.workshops) ? data.workshops : [];
       attendanceAvailable = Array.isArray(data.attendance);
       attendanceRows = attendanceAvailable ? data.attendance.slice() : [];
@@ -1714,7 +1996,7 @@
       $('countVerifications').textContent = data.pending.length;
       $('countBadges').textContent = data.badges.length;
       $('countRequests').textContent = joinRequests.length + partnershipRequests.length;
-      renderJoinRequests(joinRequests);
+      renderJoinRequests();
       renderPartnershipRequests(partnershipRequests);
       renderIssueList();
 
@@ -1795,6 +2077,13 @@
 
     tabs.forEach(tab => {
       $(tab.button).addEventListener('click', () => selectTab(tab.button));
+    });
+
+    document.querySelectorAll('.join-status-filter').forEach(button => {
+      button.addEventListener('click', () => {
+        activeJoinStatusFilter = button.dataset.joinFilter;
+        renderJoinRequests();
+      });
     });
 
     $('startQrScanner').addEventListener('click', startQrScanner);
