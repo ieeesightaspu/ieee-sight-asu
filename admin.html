@@ -303,6 +303,11 @@
       font: inherit;
       font-size: 13px;
     }
+    .join-archive-control {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
     .join-member-confirm {
       display: flex;
       flex-wrap: wrap;
@@ -607,6 +612,10 @@
         flex: 1 1 100%;
         min-height: 44px;
       }
+      .join-archive-control button {
+        width: 100%;
+        min-height: 44px;
+      }
       .request-details {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -907,6 +916,7 @@
                   <button type="button" class="dash-tab join-status-filter" data-join-filter="Contacted" aria-pressed="false">Contacted <span class="dash-tab-count">0</span></button>
                   <button type="button" class="dash-tab join-status-filter" data-join-filter="Now a member" aria-pressed="false">Now a member <span class="dash-tab-count">0</span></button>
                   <button type="button" class="dash-tab join-status-filter" data-join-filter="Doesn't want to be a member" aria-pressed="false">Doesn't want to be a member <span class="dash-tab-count">0</span></button>
+                  <button type="button" class="dash-tab join-status-filter" data-join-filter="archived" aria-pressed="false">Archived <span class="dash-tab-count">0</span></button>
                 </div>
                 <div class="msg-line" id="joinRequestsMsg" role="status" aria-live="polite"></div>
                 <div class="request-list" id="joinRequestList"></div>
@@ -1718,11 +1728,14 @@
     }
 
     function renderJoinRequestFilters() {
+      const activeRequests = joinRequestRows.filter(item => !item.archived);
       document.querySelectorAll('.join-status-filter').forEach(button => {
         const filter = button.dataset.joinFilter;
         const count = filter === 'all'
-          ? joinRequestRows.length
-          : joinRequestRows.filter(item => getJoinRequestStatus(item) === filter).length;
+          ? activeRequests.length
+          : filter === 'archived'
+            ? joinRequestRows.filter(item => item.archived).length
+            : activeRequests.filter(item => getJoinRequestStatus(item) === filter).length;
         button.setAttribute('aria-pressed', String(activeJoinStatusFilter === filter));
         button.querySelector('.dash-tab-count').textContent = String(count);
       });
@@ -1732,15 +1745,20 @@
       const list = $('joinRequestList');
       list.replaceChildren();
       renderJoinRequestFilters();
-      const requests = activeJoinStatusFilter === 'all'
-        ? joinRequestRows
-        : joinRequestRows.filter(item => getJoinRequestStatus(item) === activeJoinStatusFilter);
+      const requests = activeJoinStatusFilter === 'archived'
+        ? joinRequestRows.filter(item => item.archived)
+        : joinRequestRows.filter(item =>
+          !item.archived &&
+          (activeJoinStatusFilter === 'all' || getJoinRequestStatus(item) === activeJoinStatusFilter)
+        );
       if (!requests.length) {
         const message = document.createElement('p');
         message.className = 'request-empty';
-        message.textContent = activeJoinStatusFilter === 'all'
-          ? 'No join requests.'
-          : 'No join requests with this status.';
+        message.textContent = activeJoinStatusFilter === 'archived'
+          ? 'No archived join requests.'
+          : activeJoinStatusFilter === 'all'
+            ? 'No join requests.'
+            : 'No join requests with this status.';
         list.appendChild(message);
         return;
       }
@@ -1766,38 +1784,84 @@
             <div><dt>WhatsApp</dt><dd>${esc(item.phone)}</dd></div>
             <div><dt>Why join</dt><dd>${esc(item.motivation || item.notes || item.message) || '—'}</dd></div>
           </dl>
-          <div class="join-status-control">
-            <label>Status
-              <select aria-label="Status for ${esc(item.name)}">
-                ${joinRequestStatuses.map(option => `<option value="${esc(option)}"${option === status ? ' selected' : ''}>${esc(option)}</option>`).join('')}
-              </select>
-            </label>
-          </div>
-          <div class="join-member-confirm" hidden>
-            <label>New IEEE Member ID
-              <input type="text" inputmode="numeric" pattern="\\d{6,12}" placeholder="IEEE Member ID (6–12 digits)" />
-            </label>
-            <button type="button" class="btn-primary">Confirm &amp; Add</button>
-            <button type="button" class="btn-secondary">Cancel</button>
+          ${item.archived ? '' : `
+            <div class="join-status-control">
+              <label>Status
+                <select aria-label="Status for ${esc(item.name)}">
+                  ${joinRequestStatuses.map(option => `<option value="${esc(option)}"${option === status ? ' selected' : ''}>${esc(option)}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+            <div class="join-member-confirm" hidden>
+              <label>New IEEE Member ID
+                <input type="text" inputmode="numeric" pattern="\\d{6,12}" placeholder="IEEE Member ID (6–12 digits)" />
+              </label>
+              <button type="button" class="btn-primary">Confirm &amp; Add</button>
+              <button type="button" class="btn-secondary">Cancel</button>
+            </div>
+          `}
+          <div class="join-archive-control">
+            ${item.archived
+              ? '<button type="button" class="btn-secondary">Restore</button>'
+              : status === "Doesn't want to be a member"
+                ? '<button type="button" class="btn-secondary">Archive</button>'
+                : ''}
           </div>
         `;
-        const select = row.querySelector('.join-status-control select');
-        const confirmation = row.querySelector('.join-member-confirm');
-        const ieeeIdInput = confirmation.querySelector('input');
-        select.dataset.previousStatus = status;
-        select.addEventListener('change', () => {
-          handleJoinRequestStatusChange(item, select, confirmation, ieeeIdInput);
-        });
-        confirmation.querySelector('.btn-primary').addEventListener('click', () => {
-          confirmJoinRequestMember(item, select, confirmation, ieeeIdInput);
-        });
-        confirmation.querySelector('.btn-secondary').addEventListener('click', () => {
-          select.value = select.dataset.previousStatus || getJoinRequestStatus(item);
-          ieeeIdInput.value = '';
-          confirmation.hidden = true;
-        });
+        const archiveButton = row.querySelector('.join-archive-control button');
+        if (item.archived) {
+          archiveButton.addEventListener('click', () => setJoinRequestArchived(item, false, archiveButton));
+        } else {
+          const select = row.querySelector('.join-status-control select');
+          const confirmation = row.querySelector('.join-member-confirm');
+          const ieeeIdInput = confirmation.querySelector('input');
+          select.dataset.previousStatus = status;
+          select.addEventListener('change', () => {
+            handleJoinRequestStatusChange(item, select, confirmation, ieeeIdInput);
+          });
+          confirmation.querySelector('.btn-primary').addEventListener('click', () => {
+            confirmJoinRequestMember(item, select, confirmation, ieeeIdInput);
+          });
+          confirmation.querySelector('.btn-secondary').addEventListener('click', () => {
+            select.value = select.dataset.previousStatus || getJoinRequestStatus(item);
+            ieeeIdInput.value = '';
+            confirmation.hidden = true;
+          });
+          if (archiveButton) {
+            archiveButton.addEventListener('click', () => setJoinRequestArchived(item, true, archiveButton));
+          }
+        }
         list.appendChild(row);
       });
+    }
+
+    async function setJoinRequestArchived(item, archived, button) {
+      const originalText = archived ? 'Archive' : 'Restore';
+      button.disabled = true;
+      button.textContent = archived ? 'Archiving...' : 'Restoring...';
+      $('joinRequestsMsg').className = 'msg-line';
+      $('joinRequestsMsg').textContent = archived ? 'Archiving join request...' : 'Restoring join request...';
+      try {
+        const response = await postApi({
+          action: 'admin_join_archive',
+          passcode,
+          row: item.row,
+          timestamp: item.timestamp,
+          asu_id: item.asu_id,
+          name: item.name,
+          archived
+        });
+        if (!response.ok) throw new Error(response.error || 'The server rejected the archive update.');
+        item.archived = archived;
+        renderJoinRequests();
+        $('joinRequestsMsg').className = 'msg-line ok';
+        $('joinRequestsMsg').textContent = archived ? 'Join request archived.' : 'Join request restored.';
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = originalText;
+        $('joinRequestsMsg').className = 'msg-line err';
+        $('joinRequestsMsg').textContent = 'Could not update archive: ' + error.message;
+      }
     }
 
     function handleJoinRequestStatusChange(item, select, confirmation, ieeeIdInput) {
